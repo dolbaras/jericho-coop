@@ -17,6 +17,17 @@ Every problem found in tests and code reviews is fixed. The whole campaign, ever
 and the Lost Patrol run through in tests with two real games on two PCs; people have played
 missions 1-8 so far. Please report problems (see below).
 
+New in 0.3.6
+- Co-op page in the pause menu (a "Co-op" row before Options, in every session): who plays and as whom
+  (with the ping), the mod's name, version and link at the top, "Player 2" on / off on a split screen
+  (off gives his character back to the AI at once; on waits for a moment without a scene), the input
+  device of each player on this PC (Auto, Keyboard + mouse, Gamepad 1 / 2; a gamepad both want goes to
+  the one who chose it last), the nickname, and for the host "Remove player..." (with a question) and
+  "Rules..." (enemy toughness, AI squadmates, QTE, special actions, cutscenes: changed live for everyone;
+  the other players see them, read-only). Everything is reachable with the keyboard and mouse alone.
+- The mod's name, version and link are shown in the main menu at the start (as before) and now also on
+  the pause menu's co-op page.
+
 New in 0.3.5
 - Joining a running game: a player who joins from the lobby's join screen while the host is
   already in a level gets that level with the host's progress, a free character, and the
@@ -338,6 +349,17 @@ game draws, in memory, and writes nothing until F11.
 Исправлено всё, что нашли тесты и проверки кода. Вся кампания, все сюжетные разделения и
 «Потерянный патруль» пройдены в тестах двумя настоящими играми на двух ПК; живые игроки пока
 прошли миссии 1-8. Пожалуйста, сообщайте об ошибках (см. ниже).
+
+Новое в 0.3.6
+- Страница «Совместная игра» в меню паузы (строка перед «Конфигурацией», в любой сессии): кто играет и
+  за кого (с пингом), вверху название мода, версия и ссылка, «Игрок 2» вкл / выкл на разделённом
+  экране (выкл возвращает его персонажа ИИ сразу; вкл ждёт момента без сцены), устройство ввода
+  каждого игрока на этом ПК (Авто, Клавиатура и мышь, Геймпад 1 / 2; геймпад, который хотят оба,
+  остаётся у выбравшего последним), ник, а у хоста «Убрать игрока...» (с вопросом) и «Правила...»
+  (живучесть врагов, союзники ИИ, QTE, спец. действия, сюжетные сцены: меняются сразу для всех;
+  остальные игроки видят их, но не меняют). Всё доступно с клавиатуры и мыши.
+- Название мода, версия и ссылка показываются в главном меню при запуске (как раньше), а теперь и
+  на странице совместной игры в меню паузы.
 
 Новое в 0.3.5
 - Подключение к идущей игре: игрок, который заходит с экрана подключения лобби, когда хост уже
