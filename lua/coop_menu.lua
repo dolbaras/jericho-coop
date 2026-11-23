@@ -72,6 +72,7 @@ CoopMenu.TEXT = {
     version_peer = "%s has another co-op version (this is %s)",
     lobby_full = "The session is full (%d players)",
     joining_running = "Joining the running game...",
+    removed = "The host removed you from the session",
   },
   ru = {
     coop = "Совместная игра", title_root = "СОВМЕСТНАЯ ИГРА", host = "Создать игру",
@@ -106,6 +107,7 @@ CoopMenu.TEXT = {
     version_peer = "У игрока %s другая версия кооп-мода (здесь %s)",
     lobby_full = "Сессия заполнена (%d игроков)",
     joining_running = "Подключение к идущей игре...",
+    removed = "Хост убрал вас из сессии",
   },
 }
 

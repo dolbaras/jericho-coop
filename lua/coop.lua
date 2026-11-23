@@ -1866,6 +1866,7 @@ function Coop.onMessage(peer, data)
   if CoopSave and CoopSave.onMessage(peer, f) then return end
   if CoopStory and CoopStory.onMessage(peer, f) then return end
   if CoopSplits and CoopSplits.onMessage(peer, f) then return end
+  if CoopPause and CoopPause.onMessage(peer, f) then return end
   if CoopPatrol and CoopPatrol.onMessage(peer, f) then return end
   if CoopTalk and CoopTalk.onMessage(peer, f) then return end
   if CoopPowers and CoopPowers.onMessage(peer, f, data) then return end
@@ -3274,6 +3275,8 @@ if Coop.level ~= "levels/menu" then
   if not ok then Coop.log("souls load error: " .. tostring(err)) end
   ok, err = pcall(dofile, COOP_DIR .. "coop_session.lua")
   if not ok then Coop.log("session load error: " .. tostring(err)) end
+  ok, err = pcall(dofile, COOP_DIR .. "coop_pause.lua")
+  if not ok then Coop.log("pause menu load error: " .. tostring(err)) end
   ok, err = pcall(dofile, COOP_DIR .. "coop_story.lua")
   if not ok then Coop.log("story load error: " .. tostring(err)) end
   ok, err = pcall(dofile, COOP_DIR .. "coop_splits.lua")
