@@ -1400,8 +1400,8 @@ function CoopMenu.labelItems()
   local wd = math.max(L.width * w, 196)
   local x, y, ht = L.left * w - off, L.top * 480, L.height * 480
   if aspect < 1.5 then x, y = 0.03 * w - off, 0.03 * 480 end
-  local lines = {{"CoopLabel1", "Jericho Co-op+ " .. Coop.VERSION, L.font, 0.12},
-                 {"CoopLabel2", "github.com/dolbaras/jericho-coop", L.small, 0.54}}
+  local lines = {{"CoopLabel1", (Coop.NAME or "Jericho Co-op+") .. " " .. Coop.VERSION, L.font, 0.12},
+                 {"CoopLabel2", Coop.URL or "github.com/dolbaras/jericho-coop", L.small, 0.54}}
   for _, l in ipairs(lines) do
     local it = Scorer.GetItem(0, l[1]) or Scorer.NewItem(0, l[1], "Text")
     it.Font = l[3]

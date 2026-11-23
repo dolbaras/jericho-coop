@@ -103,7 +103,7 @@ local function split() return CoopSplit end
 
 -- Row layout of the sub-screens: the lobby's (lines from y 122, rows from 244, 28 apart).
 CP.LINE0, CP.LINE_STEP = 94, 28
-CP.ROWS_Y, CP.ROW_STEP = 194, 28
+CP.ROWS_Y, CP.ROW_STEP = 208, 28   -- (line 0: the mod's name and version; 1-4 the players; 5 a note)
 CP.MAX_ROWS = 10
 
 ------------------------------------------------------------------------------
@@ -119,7 +119,7 @@ function CP.addRow(options)
   for i, o in ipairs(options) do
     if o[2] == "Menu.ConfigProtoSav" then at = i break end
   end
-  table.insert(options, at, {T("coop"), "CoopPause.Open"})
+  table.insert(options, at, {T("coop"), "CoopPause.Enter"})
 end
 
 ------------------------------------------------------------------------------
@@ -413,7 +413,7 @@ end
 function CP.hit(i, dir)
   local r = CP.rows and CP.rows[i]
   if not r or not r.act then return end
-  CP.sel = i
+  if CP.screen == "main" then CP.sel = i end
   r.act(dir)
   CP.refresh(true)
 end
@@ -467,6 +467,16 @@ function CP.build(screen, title, rows, back)
   CP.nickShown, CP.nickPending = nil, nil
   Menu.DrawBackMenu()
   CP.refresh(true)
+end
+
+-- Line 0 of every co-op page: the mod's name, version and link (one version constant, Coop.VERSION); the link only
+-- where the line still fits.
+function CP.versionLine()
+  local name = (Coop.NAME or "Jericho Co-op+") .. " " .. tostring(Coop.VERSION)
+  local full = name .. "  " .. (Coop.URL or "")
+  local ok, r = pcall(Scorer.SplitString, full, Menu.SmallFont, 600)
+  if ok and type(r) == "table" and #r <= 1 then return full end
+  return name
 end
 
 function CP.setLine(i, text)
@@ -529,6 +539,12 @@ function CP.shape()
   return s
 end
 
+-- From the pause menu: the first row selected. (Open alone keeps the row last used: back from a sub-screen, a rebuild.)
+function CoopPause.Enter()
+  CP.sel = nil
+  CP.Open()
+end
+
 function CP.Open()
   CP.shapeAt = CP.shape()
   local rows = CP.mainRows()
@@ -538,7 +554,6 @@ end
 
 -- Rows of the rules screen.
 function CP.OpenRules()
-  CP.sel = nil
   CP.build("rules", T("title_rules"), CP.ruleRows(), "CoopPause.Open")
 end
 
@@ -565,8 +580,7 @@ function CP.OpenRemove()
                          act = function() CP.AskRemove(p) end}
     end
   end
-  CP.sel = nil
-  if #rows == 0 then return CP.Open() end
+  if #rows == 0 then CP.sel = nil return CP.Open() end
   CP.build("remove", T("title_remove"), rows, "CoopPause.Open")
 end
 
@@ -642,15 +656,16 @@ function CP.refresh(force)
       i = i + 1
     end
   end
+  CP.setLine(0, CP.versionLine())
   if CP.screen == "main" then
     local nicks = CP.nicks()
     local hs = CP.humans()
     for i = 1, 4 do
       CP.setLine(i, hs[i] and CP.lineFor(hs[i], nicks) or "")
     end
-    CP.setLine(0, CP.note or "")
+    CP.setLine(5, CP.note or "")
   elseif CP.screen == "rules" then
-    CP.setLine(0, Coop.isHost() and "" or T("rules_host"))
+    CP.setLine(5, Coop.isHost() and "" or T("rules_host"))
   end
 end
 
