@@ -1096,6 +1096,89 @@ static DWORD pad_merged(void *state)
 
 static DWORD WINAPI pad_SetState(DWORD i, void *vib);
 
+/* The pause menu's input rows (coop_pause.lua): which device each local player uses.
+   pref: -2 automatic, -1 no pad (player 1: keyboard + mouse), 0..3 the n-th connected pad
+   ("Gamepad 1", "Gamepad 2"). Automatic is the documented rule: two or more pads: player 1 the
+   first, player 2 the second; one: it is player 2's (player 1 on keyboard + mouse). */
+static int pad_pref[2] = {-2, -2};
+static int pads_on;   /* split screen on (display_hooks_pads_split) */
+
+static int connected_list(int found[4])
+{
+    int n = 0;
+    test_pad_state st;
+    for (int p = 0; p < 4; p++)
+        if (xinput_get()((DWORD)p, &st) == ERROR_SUCCESS)
+            found[n++] = p;
+    return n;
+}
+
+static int first_not(const int *found, int n, int not_this)
+{
+    for (int i = 0; i < n; i++)
+        if (found[i] != not_this)
+            return found[i];
+    return -1;
+}
+
+/* The pad map for the given state with the pause menu's choices applied. */
+static void compute_map(int on, int m[4])
+{
+    int found[4], n = connected_list(found);
+    m[0] = 0; m[1] = 1; m[2] = 2; m[3] = 3;
+    int w[2] = {-2, -2};
+    for (int u = 0; u < 2; u++) {
+        if (pad_pref[u] == -1) w[u] = -1;
+        else if (pad_pref[u] >= 0 && pad_pref[u] < n) w[u] = found[pad_pref[u]];
+    }
+    if (on) {
+        m[2] = m[3] = -1;
+        if (n >= 2) { m[0] = found[0]; m[1] = found[1]; }
+        else if (n == 1) { m[0] = -1; m[1] = found[0]; }
+        else { m[0] = 0; m[1] = 1; }
+        if (w[0] != -2 && w[1] != -2 && w[0] == w[1] && w[0] >= 0) w[1] = -2;   /* one pad, two wishes: player 1's */
+        if (w[0] != -2 && w[1] != -2) { m[0] = w[0]; m[1] = w[1]; }
+        else if (w[0] != -2) { m[0] = w[0]; m[1] = n ? first_not(found, n, w[0]) : 1; }
+        else if (w[1] != -2) { m[1] = w[1]; m[0] = n ? first_not(found, n, w[1]) : 0; }
+    } else if (w[0] != -2) {
+        if (w[0] >= 0 && w[0] != 0) {
+            for (int i = 1; i < 4; i++)
+                if (m[i] == w[0]) { m[i] = m[0]; break; }
+        }
+        m[0] = w[0];
+    }
+}
+
+/* Net.CoopKey(-5, p0, p1): set the choices (-2 / -1 / n), re-assign at once. 1 on a change. */
+int display_hooks_pads_pref(int p0, int p1)
+{
+    if (pads_env || !real_XInputGetState)
+        return 0;
+    pad_pref[0] = p0 < -2 ? -2 : p0 > 3 ? 3 : p0;
+    pad_pref[1] = p1 < -2 ? -2 : p1 > 3 ? 3 : p1;
+    int m[4];
+    compute_map(pads_on, m);
+    if (memcmp(m, pad_map, sizeof m) == 0)
+        return 0;
+    memcpy(pad_map, m, sizeof m);
+    coop_log("pads: player 1 %d, player 2 %d (pause menu choice %d, %d)", m[0], m[1], pad_pref[0], pad_pref[1]);
+    return 1;
+}
+
+/* Net.CoopKey(-6): player 1's pad, player 2's pad (-1 none), pads connected, choice 1, choice 2. */
+int display_hooks_pads_info(int out[5])
+{
+    if (!real_XInputGetState)
+        return 0;
+    int found[4];
+    out[2] = connected_list(found);
+    out[0] = pad_map[0];
+    out[1] = pad_map[1];
+    out[3] = pad_pref[0];
+    out[4] = pad_pref[1];
+    return 1;
+}
+
 /* Pads plugged in or out during a split screen session (a pad's battery, a second player
    sitting down later): the players keep the pads they have; a player without one (or whose
    pad went away) gets the first connected pad nobody uses, player 2 first (player 1 may be
@@ -1112,6 +1195,14 @@ int display_hooks_pads_rescan(void)
     if (!any)
         return 0;
     int m[4];
+    if (pad_pref[0] != -2 || pad_pref[1] != -2) {
+        compute_map(pads_on, m);
+        if (memcmp(m, pad_map, sizeof m) == 0)
+            return 0;
+        memcpy(pad_map, m, sizeof m);
+        coop_log("pads: player 1 %d, player 2 %d (pads plugged in or out)", m[0], m[1]);
+        return 1;
+    }
     memcpy(m, pad_map, sizeof m);
     for (int u = 0; u < 2; u++)
         if (m[u] >= 0 && m[u] < 4 && !connected[m[u]])
@@ -1180,18 +1271,9 @@ void display_hooks_pads_split(int on, int merge)
     }
     if (pads_env || !real_XInputGetState)
         return;
-    int m[4] = {0, 1, 2, 3};
-    if (on) {
-        int found[4], n = 0;
-        test_pad_state st;
-        for (int p = 0; p < 4; p++)
-            if (xinput_get()((DWORD)p, &st) == ERROR_SUCCESS)
-                found[n++] = p;
-        m[2] = m[3] = -1;
-        if (n >= 2) { m[0] = found[0]; m[1] = found[1]; }
-        else if (n == 1) { m[0] = -1; m[1] = found[0]; }
-        else { m[0] = 0; m[1] = 1; }
-    }
+    int m[4];
+    pads_on = on;
+    compute_map(on, m);
     if (memcmp(m, pad_map, sizeof m) != 0) {
         memcpy(pad_map, m, sizeof m);
         coop_log("pads: player 1 %d, player 2 %d%s", m[0], m[1], on ? "" : " (split off)");

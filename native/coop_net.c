@@ -896,6 +896,18 @@ static int l_key(lua_State *L)
         split_hidden_fp_user(lua_tointeger(L, 2));
         return 0;
     }
+    if (vk == -5) {   /* Net.CoopKey(-5, p0, p1): the pause menu's input choices -> 1 on a change */
+        lua_pushnumber(L, display_hooks_pads_pref(lua_tointeger(L, 2), lua_tointeger(L, 3)));
+        return 1;
+    }
+    if (vk == -6) {   /* Net.CoopKey(-6): player 1's pad, player 2's pad, pads connected, the two choices */
+        int v[5];
+        if (!display_hooks_pads_info(v))
+            return 0;
+        for (int i = 0; i < 5; i++)
+            lua_pushnumber(L, v[i]);
+        return 5;
+    }
     if (vk == -2) {   /* Net.CoopKey(-2): split screen pads plugged in or out -> 1 on a change */
         lua_pushnumber(L, display_hooks_pads_rescan());
         return 1;
