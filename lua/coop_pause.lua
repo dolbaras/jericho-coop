@@ -331,7 +331,7 @@ function CP.padName(info, slot)
   for i, s in ipairs(info.found) do
     if s == slot then return T("pad", i) end
   end
-  return T("pad", slot + 1)
+  return nil   -- (not connected)
 end
 
 function CP.devText(u)
@@ -438,7 +438,9 @@ function CP.build(screen, title, rows, back)
     end
   end
   options[#options + 1] = {Menu.GetBackText(), back}
-  Menu.VerticalMenu(title, options, back, nil, CP.ROWS_Y, CP.ROW_STEP)
+  -- (the menu's background picture is made last: the Scorer draws what is made later first, under the rest, so the
+  -- lines below are made before it, or they would sit under the picture, dim)
+  Menu.VerticalMenu(title, options, back, nil, CP.ROWS_Y, CP.ROW_STEP, false)
   local a, b = item("Itm1"), item("Itm2")
   CP.top = a and a.Y
   CP.step = a and b and b.Y - a.Y or CP.ROW_STEP
@@ -463,6 +465,7 @@ function CP.build(screen, title, rows, back)
     t.Color = Menu.ItemColor
   end
   CP.nickShown, CP.nickPending = nil, nil
+  Menu.DrawBackMenu()
   CP.refresh(true)
 end
 
