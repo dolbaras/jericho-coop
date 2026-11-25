@@ -79,7 +79,8 @@ function H.splitPlace(x, y)
   local filled = CoopSplit.wide()
   if filled then
     if Coop.cfg.splittagx == false then return x, y end
-    x = 320 + (x - 320) * 2
+    -- (side by side the half is twice as high as the HUD's box, not twice as wide)
+    if CoopSplit.side() then y = 240 + (y - 240) * 2 else x = 320 + (x - 320) * 2 end
   end
   if (x < 140 or x > 500) and (y < 110 or y > 330) then return nil, y end
   return x, y

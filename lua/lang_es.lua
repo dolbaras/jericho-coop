@@ -352,6 +352,9 @@ return {
     splitfill = "Rellenar",
     splitcloser = "Primer plano",
     splitwhole = "Imagen entera",
+    splitlayout = "Disposición",
+    laytb = "Arriba / abajo",
+    laysbs = "Lado a lado",
   },
   ["CoopSmod.TR"] = {
     Cheats = "Trucos",

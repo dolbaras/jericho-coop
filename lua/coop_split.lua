@@ -33,8 +33,12 @@ Sp.FX = {RT_PixelMotionBlurPower = 0, RT_PixelMotionBlur = 0, RT_HDRExposureTime
 --     mode 2): everything the game shows, the first-person weapon included, at half size.
 -- Up to 0.3.0 nobody chose: "whole" below 1.85:1 (on 16:9 half the screen stayed black, tester
 -- report 2026-11-06), "fill" above (21:9: "whole" left each player a quarter of the screen, 0.2.2).
+-- The layout (Coop.SPLIT_LAYOUTS, the player's second choice): top / bottom, or side by side (split.c
+-- modes 3 and 4: user 0 left, user 1 right; the half is tall, so the scales below are turned: x
+-- twice y; "whole" then leaves black bars above and below).
 -- Tests: cfg.splitview ("fill", "closer", "whole"; the old "wide" = "fill", "full" and any other
--- = "whole") over the player's choice; cfg.splitsx / cfg.splitsy over a filled view's scales.
+-- = "whole") over the player's choice; cfg.splitlayout ("tb", "sbs") likewise;
+-- cfg.splitsx / cfg.splitsy over a filled view's scales.
 Sp.TEST_VIEWS = {wide = "fill", full = "whole"}
 
 function Sp.view()
@@ -47,16 +51,39 @@ function Sp.view()
   return Coop.SPLIT_VIEWS[i]
 end
 
--- CameraViewScaleX, CameraViewScaleY of a filled half; nil: the whole picture.
+function Sp.layout()
+  local i
+  if cfg.splitlayout then
+    i = Coop.splitLayoutIndex(cfg.splitlayout) or 1
+  else
+    i = Coop.layoutChoice()
+  end
+  return Coop.SPLIT_LAYOUTS[i]
+end
+
+-- Side by side (the layout needs the dll's modes 3 and 4: an older dll draws them top / bottom).
+function Sp.side()
+  return Sp.layout() == "sbs"
+end
+
+-- CameraViewScaleX, CameraViewScaleY of a filled half; nil: the whole picture. The view's scales are
+-- for a wide half (x = y / 2: the half is squeezed to half the height); a tall half (side by side)
+-- is squeezed to half the width: x = 2 y.
 function Sp.scales()
   local v = Sp.view()
   if not v or not v.sx then return nil end
+  if Sp.side() then return cfg.splitsx or v.sy, cfg.splitsy or v.sx end
   return cfg.splitsx or v.sx, cfg.splitsy or v.sy
 end
 
--- The half filled (split.c mode 1), else the whole picture in it (mode 2).
+-- The half filled (split.c mode 1, side by side 3), else the whole picture in it (mode 2, 4).
 function Sp.wide()
   return Sp.scales() ~= nil
+end
+
+-- split.c's mode (Net.CoopSplit's first argument).
+function Sp.mode()
+  return (Sp.side() and 3 or 1) + (Sp.wide() and 0 or 1)
 end
 
 -- The camera a player sees (their slot's, but swapped during player 2's astral projection).
@@ -193,10 +220,10 @@ function Sp.applyEngine(on, pads)
   if on then sx, sy = Sp.scales() end
   Game.Set("CameraViewScaleY", sy or 1)
   Game.Set("CameraViewScaleX", sx or 1)
-  Net.CoopSplit(on and (sx and 1 or 2) or 0, pads or (on and 0 or -1))
+  Net.CoopSplit(on and Sp.mode() or 0, pads or (on and 0 or -1))
   if on then
     local v = Sp.view()
-    local view = string.format("%s, scales %.2f %.2f", tostring(v and v.key), sx or 1, sy or 1)
+    local view = string.format("%s, %s, scales %.2f %.2f", tostring(v and v.key), Sp.layout(), sx or 1, sy or 1)
     if view ~= Sp.viewLogged then
       Sp.viewLogged = view
       Coop.log("split: view " .. view)
@@ -368,7 +395,7 @@ function Sp.frame()
   if not hold then
     -- split.c says which half the next drawn frame fills; the engine draws the slot set
     -- now in the frame after (found by test: the other slot).
-    local slot = 1 - Net.CoopSplit(Sp.wide() and 1 or 2)
+    local slot = 1 - Net.CoopSplit(Sp.mode())
     Game.Set("R_SplitScreenCamera", Sp.camSwap and 1 - slot or slot)
     -- Player 1's flashlight is the engine's camera light: it would light player 2's view
     -- from player 2's camera too. Off in player 2's frames.
@@ -430,7 +457,7 @@ function Sp.applyP2Astral(hold)
   local merge = astral and cfg.astralmerge ~= false
   if not hold and merge ~= (Sp.padsMerged or false) then
     Sp.padsMerged = merge
-    Net.CoopSplit(Sp.wide() and 1 or 2, merge and 2 or 0)
+    Net.CoopSplit(Sp.mode(), merge and 2 or 0)
     Coop.log("split: pads " .. (merge and "merged for player 2's astral projection" or "apart again"))
   end
 end

@@ -46,10 +46,14 @@ static Present_t real_Present;
 static SetViewport_t real_SetViewport;
 
 static volatile LONG mode;        /* 0 off, 1 top/bottom (each half drawn wide), 2 top/bottom with the
-                                     whole frame fitted in the half (black sides) */
-/* Both modes lay each user's HUD out as on the whole screen (fit_vp, hud_edges): in mode 1 the
+                                     whole frame fitted in the half (black sides), 3 side by side (each
+                                     half drawn tall), 4 side by side with the whole frame fitted in the
+                                     half (black bars above and below) */
+/* All modes lay each user's HUD out as on the whole screen (fit_vp, hud_edges): in mode 1 the
    half's 640x240 HUD was stretched to twice its width (a wide crosshair, 0.2.6). */
-#define HUD_SHAPED (mode == 1 || mode == 2)
+#define HUD_SHAPED (mode >= 1 && mode <= 4)
+#define SIDE (mode >= 3)                 /* side by side: user 0 left, user 1 right */
+#define FITTED (mode == 2 || mode == 4)  /* the whole frame, its shape kept, in the half */
 static volatile LONG cam;         /* camera slot of the frame being drawn: 0 top, 1 bottom */
 static int done_this_frame;
 static IDirect3DSurface9 *composite, *resolved;
@@ -159,8 +163,16 @@ static int compose(IDirect3DDevice9 *dev)
     if (composes++ < 16)
         coop_log("split: compose cam %ld", (long)cam);
     LONG mid = (LONG)(ch + 1) / 2;   /* the HUD's halves: an odd height gives the top one more row */
-    RECT half = {0, cam ? mid : 0, (LONG)cw, cam ? (LONG)ch : mid};
-    if (mode == 2) {
+    LONG midx = (LONG)(cw + 1) / 2;  /* side by side: user 0 left (the odd column), user 1 right */
+    RECT half = SIDE ? (RECT){cam ? midx : 0, 0, cam ? (LONG)cw : midx, (LONG)ch}
+                     : (RECT){0, cam ? mid : 0, (LONG)cw, cam ? (LONG)ch : mid};
+    if (FITTED && SIDE) {
+        /* Full view, side by side: the whole frame, its shape kept, in the middle of the half
+           (black bars above and below). */
+        LONG w = half.right - half.left, h = (LONG)((double)ch * w / cw + 0.5);
+        half.top = ((LONG)ch - h) / 2;
+        half.bottom = half.top + h;
+    } else if (FITTED) {
         /* Full view: the whole frame, its shape kept, in the middle of the half (black sides). */
         LONG h = half.bottom - half.top, w = (LONG)((double)cw * h / ch + 0.5);
         half.left = ((LONG)cw - w) / 2;
@@ -183,14 +195,42 @@ out:
 static UINT bbw, bbh;   /* back buffer size, read at every Present */
 
 /* A user's half viewport for the HUD shrunk to the whole screen's shape (in mode 2 the picture
-   between the black sides), so the HUD keeps the shape it has on the whole screen. */
+   between the black sides), so the HUD keeps the shape it has on the whole screen. The engine
+   always lays the HUDs out in a top (user 0) and a bottom (user 1) half viewport; side by side
+   they are put into the left and right half: a box of the whole screen's shape, as wide as the
+   half, in the middle of its height. */
 static D3DVIEWPORT9 fit_vp(const D3DVIEWPORT9 *v)
 {
     D3DVIEWPORT9 r = *v;
     if (HUD_SHAPED && bbw && bbh && v->X == 0 && v->Width == bbw && v->Height < bbh) {
-        DWORD w = (DWORD)((double)bbw * v->Height / bbh + 0.5);
-        r.X = (bbw - w) / 2;
-        r.Width = w;
+        if (SIDE) {
+            DWORD midx = (bbw + 1) / 2;
+            int user = v->Y > 0;
+            DWORD hw = user ? bbw - midx : midx;
+            DWORD h = (DWORD)((double)bbh * hw / bbw + 0.5);
+            r.X = user ? midx : 0;
+            r.Width = hw;
+            r.Y = (bbh - h) / 2;
+            r.Height = h;
+        } else {
+            DWORD w = (DWORD)((double)bbw * v->Height / bbh + 0.5);
+            r.X = (bbw - w) / 2;
+            r.Width = w;
+        }
+    }
+    return r;
+}
+
+/* The whole half a (fitted) HUD viewport sits in: the user's half of the picture. */
+static D3DVIEWPORT9 half_vp(const D3DVIEWPORT9 *pic)
+{
+    D3DVIEWPORT9 r = *pic;
+    if (SIDE) {
+        r.Y = 0;
+        r.Height = bbh;
+    } else {
+        r.X = 0;
+        r.Width = bbw;
     }
     return r;
 }
@@ -508,9 +548,10 @@ static HRESULT draw_hud(IDirect3DDevice9 *dev, const D3DVIEWPORT9 *pic, const hu
         coop_log("split trace: 2-triangle draw (%s), overlay %d, texture %p, vb usage 0x%lx pool %d",
                  g->indexed == 0 ? "vb" : g->indexed == 2 ? "up" : "indexed", overlay, (void *)bound_texture(dev),
                  (unsigned long)last_vb_usage, last_vb_pool);
-    if (overlay && mode == 1) {
+    if (overlay && (mode == 1 || mode == 3)) {
         /* (a fade or full-screen effect: over the whole half, which the picture fills here) */
-        real_SetViewport(dev, &cur_vp);
+        D3DVIEWPORT9 whole = half_vp(pic);
+        real_SetViewport(dev, &whole);
         return do_draw(dev, g);
     }
     if (!hud_edges || !HUD_SHAPED || overlay)
@@ -529,19 +570,33 @@ static HRESULT draw_hud(IDirect3DDevice9 *dev, const D3DVIEWPORT9 *pic, const hu
     HRESULT hr = draw_scissored(dev, g, left, T, right, B);
     draw_scissored(dev, g, L, top, R, T);
     draw_scissored(dev, g, L, B, R, bot);
-    /* the left corners at the screen's left edge */
     D3DVIEWPORT9 v = *pic;
-    LONG dl = left;
-    v.X = 0;
-    real_SetViewport(dev, &v);
-    draw_scissored(dev, g, 0, top, L - dl, T);
-    draw_scissored(dev, g, 0, B, L - dl, bot);
-    /* the right corners at the right edge */
-    LONG dr = (LONG)bbw - right;
-    v.X = pic->X + dr;
-    real_SetViewport(dev, &v);
-    draw_scissored(dev, g, R + dr, top, (LONG)bbw, T);
-    draw_scissored(dev, g, R + dr, B, (LONG)bbw, bot);
+    if (SIDE) {
+        /* the top corners at the top edge of the half, the bottom ones at its bottom edge */
+        LONG du = top;
+        v.Y = 0;
+        real_SetViewport(dev, &v);
+        draw_scissored(dev, g, left, 0, L, T - du);
+        draw_scissored(dev, g, R, 0, right, T - du);
+        LONG dd = (LONG)bbh - bot;
+        v.Y = pic->Y + dd;
+        real_SetViewport(dev, &v);
+        draw_scissored(dev, g, left, B + dd, L, (LONG)bbh);
+        draw_scissored(dev, g, R, B + dd, right, (LONG)bbh);
+    } else {
+        /* the left corners at the screen's left edge */
+        LONG dl = left;
+        v.X = 0;
+        real_SetViewport(dev, &v);
+        draw_scissored(dev, g, 0, top, L - dl, T);
+        draw_scissored(dev, g, 0, B, L - dl, bot);
+        /* the right corners at the right edge */
+        LONG dr = (LONG)bbw - right;
+        v.X = pic->X + dr;
+        real_SetViewport(dev, &v);
+        draw_scissored(dev, g, R + dr, top, (LONG)bbw, T);
+        draw_scissored(dev, g, R + dr, B, (LONG)bbw, bot);
+    }
     if (restore) {
         IDirect3DDevice9_SetScissorRect(dev, &old);
         IDirect3DDevice9_SetRenderState(dev, D3DRS_SCISSORTESTENABLE, sc);

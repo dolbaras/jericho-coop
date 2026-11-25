@@ -442,13 +442,15 @@ Coop.TEXT = {
         mode = "Display mode", full = "Full screen", window = "Window", borderless = "Borderless window",
         hz = "Refresh rate", hzunit = "Hz", fullonly = "(fullscreen)",
         restart = "The display mode changes at the next start of the game",
-        split = "Split screen", splitfill = "Fill", splitcloser = "Fill (closer)", splitwhole = "Whole picture"},
+        split = "Split screen", splitfill = "Fill", splitcloser = "Fill (closer)", splitwhole = "Whole picture",
+        splitlayout = "Split layout", laytb = "Top / bottom", laysbs = "Side by side"},
   ru = {clip = "Видео последних 30 с сохранено: ", pads = "Геймпады назначены заново", auto = "Авто",
         mode = "Режим экрана", full = "Полный экран", window = "Окно", borderless = "Окно без рамки",
         hz = "Частота", hzunit = "Гц", fullonly = "(полный экран)",
         restart = "Режим экрана сменится при следующем запуске игры",
         split = "Разделённый экран", splitfill = "Во всю ширину", splitcloser = "Крупный план",
-        splitwhole = "Весь кадр"},
+        splitwhole = "Весь кадр",
+        splitlayout = "Раскладка", laytb = "Сверху и снизу", laysbs = "Слева и справа"},
 }
 Coop.addLangs(Coop.TEXT, "Coop.TEXT")
 function Coop.text(key)
@@ -2593,7 +2595,7 @@ Coop.ASPECTS = {
 -- ratio, 0 = Auto) and "split" (a Coop.SPLIT_VIEWS key). Read once per level load. (0.3.0 and
 -- older wrote the aspect line alone and read only it: a file of this version suits them.)
 Coop.DISPLAY_FILE = "coop:display.txt"
-Coop.DISPLAY_KEYS = {"aspect", "split"}   -- the order they are written in
+Coop.DISPLAY_KEYS = {"aspect", "split", "layout"}   -- the order they are written in
 
 function Coop.displayFile()
   if not Coop.dispFile then
@@ -2629,6 +2631,22 @@ Coop.SPLIT_VIEWS = {
   {key = "closer", sx = 0.75, sy = 1.5},  -- 0.75x; 1.33x as wide, 0.67x as high
   {key = "whole"},                        -- 0.5x; the whole picture (the first-person weapon too), black sides
 }
+
+-- The layout of the two views: one above the other (the game's own HUD layout, always up to 0.3.5) or
+-- side by side (split.c modes 3 and 4). A row of the Video screen and of the pause menu's Co-op page,
+-- kept in coop:display.txt as "layout" (a key below); top / bottom without one. The view (above) is
+-- chosen for either layout: its scales are turned for a tall half (coop_split.lua Sp.scales).
+Coop.SPLIT_LAYOUTS = {"tb", "sbs"}
+
+function Coop.splitLayoutIndex(key)
+  for i, k in ipairs(Coop.SPLIT_LAYOUTS) do
+    if k == key then return i end
+  end
+end
+
+function Coop.layoutChoice()
+  return Coop.splitLayoutIndex(Coop.displayFile().layout) or 1
+end
 
 function Coop.splitViewIndex(key)
   for i, v in ipairs(Coop.SPLIT_VIEWS) do
@@ -2750,11 +2768,12 @@ end
 -- view (Coop.SPLIT_VIEWS), kept in coop:display.txt, applied as the two others (Accept on the
 -- Configuration screen; Cancel drops it) and seen when the split screen is back after the menu.
 Coop.MODES = {"full", "window", "borderless"}
--- The mod's rows of the Video screen, after the game's resolution row (Itm3): Itm4, Itm5, Itm6.
+-- The mod's rows of the Video screen, after the game's resolution row (Itm3): Itm4 .. Itm7.
 Coop.VIDEO_ROWS = {
   {label = "displayModeLabel", nextFn = "Coop.displayModeNext", prevFn = "Coop.displayModePrev"},
   {label = "displayHzLabel", nextFn = "Coop.displayHzNext", prevFn = "Coop.displayHzPrev"},
   {label = "splitViewLabel", nextFn = "Coop.splitViewNext", prevFn = "Coop.splitViewPrev"},
+  {label = "splitLayoutLabel", nextFn = "Coop.splitLayoutNext", prevFn = "Coop.splitLayoutPrev"},
 }
 -- SMOD sets FullScreen in its autoexec.lua on every start: there the player's SMOD setting
 -- decides full screen; the window can still go borderless.
@@ -2772,8 +2791,8 @@ function Coop.displayState()
     if not ok then hz, bl = 0, 0 end
     local fs = tonumber(Game.Get("FullScreen")) or 1
     Coop.disp = {hz = tonumber(hz) or 0, mode = fs ~= 0 and 1 or ((tonumber(bl) or 0) ~= 0 and 3 or 2),
-                 split = Coop.splitChoice()}
-    Coop.dispSaved = {hz = Coop.disp.hz, mode = Coop.disp.mode, split = Coop.disp.split}
+                 split = Coop.splitChoice(), layout = Coop.layoutChoice()}
+    Coop.dispSaved = {hz = Coop.disp.hz, mode = Coop.disp.mode, split = Coop.disp.split, layout = Coop.disp.layout}
   end
   return Coop.disp
 end
@@ -2835,6 +2854,18 @@ function Coop.splitView(id, control, dir)
   d.split = ((d.split or 1) - 1 + (dir or 1)) % #Coop.SPLIT_VIEWS + 1
   setRow(id, "Itm6", Coop.splitViewLabel())
 end
+function Coop.splitLayoutLabel()
+  local k = Coop.SPLIT_LAYOUTS[Coop.displayState().layout] or Coop.SPLIT_LAYOUTS[1]
+  return Coop.text("splitlayout") .. ": " .. Coop.text("lay" .. k)
+end
+
+function Coop.splitLayout(id, control, dir)
+  local d = Coop.displayState()
+  d.layout = ((d.layout or 1) - 1 + (dir or 1)) % #Coop.SPLIT_LAYOUTS + 1
+  setRow(id, "Itm7", Coop.splitLayoutLabel())
+end
+function Coop.splitLayoutNext(id, control) Coop.splitLayout(id, control, 1) end
+function Coop.splitLayoutPrev(id, control) Coop.splitLayout(id, control, -1) end
 function Coop.splitViewNext(id, control) Coop.splitView(id, control, 1) end
 function Coop.splitViewPrev(id, control) Coop.splitView(id, control, -1) end
 
@@ -2852,6 +2883,14 @@ function Coop.applyDisplay()
     end
     s.split = d.split
   end
+  if d.layout ~= s.layout then
+    local k = Coop.SPLIT_LAYOUTS[d.layout]
+    if k then
+      Coop.saveDisplay("layout", k)
+      Coop.log("display: split screen layout " .. k)
+    end
+    s.layout = d.layout
+  end
   if d.hz == s.hz and d.mode == s.mode then return end
   pcall(Net.CoopDisplay, "set", d.hz, d.mode == 3 and 1 or 0)
   if d.mode ~= s.mode then
@@ -2861,7 +2900,7 @@ function Coop.applyDisplay()
     pcall(Game.SetVideoCurrentMode, Game.GetVideoCurrentMode())
   end
   Coop.log(string.format("display: mode %s, %d Hz", Coop.MODES[d.mode], d.hz))
-  Coop.dispSaved = {hz = d.hz, mode = d.mode, split = d.split}
+  Coop.dispSaved = {hz = d.hz, mode = d.mode, split = d.split, layout = d.layout}
 end
 
 -- The rows go in through the screen's VerticalMenu call; its layout code (written for five
@@ -2878,17 +2917,20 @@ function Coop.layoutVideo()
     if not rows[i] then return end
   end
   local step = rows[3].Y - rows[2].Y
+  -- (four rows of the mod's: at the game's step the buttons would fall to Y 462 of 480; the mod's rows
+  -- go a little closer, the last button line stays at 445 or above)
+  local mstep = math.min(step, math.floor((445 - rows[3].Y) / (n + 1)))
   for k, r in ipairs(Coop.VIDEO_ROWS) do
     local i = 3 + k
     local row = rows[i]
-    row.Y = rows[3].Y + k * step
+    row.Y = rows[3].Y + k * mstep
     row.X = 100
     row.Left, row.Right = "", ""
     row.onLeft, row.onRight = r.prevFn, r.nextFn
     rows[i - 1].Down, row.Up = "Itm" .. i, "Itm" .. (i - 1)
   end
   local last, adv, back = 3 + n, rows[4 + n], rows[5 + n]
-  local y = math.max(380, rows[last].Y + step)
+  local y = math.max(380, rows[last].Y + mstep)
   adv.Y, adv.X, back.Y, back.X = y, 60, y, 440
   Menu.LinkLR(adv, back)
   Menu.LinkLR(back, adv)
@@ -2937,7 +2979,7 @@ function Coop.installDisplayMenu()
   if cancel then
     Menu.CancelConfig = function(...)
       local s = Coop.dispSaved
-      if s then Coop.disp = {hz = s.hz, mode = s.mode, split = s.split} end
+      if s then Coop.disp = {hz = s.hz, mode = s.mode, split = s.split, layout = s.layout} end
       return cancel(...)
     end
   end

@@ -120,7 +120,7 @@ gvars.VideoWidth, gvars.VideoHeight = 1920, 1080
 Sp.applyEngine(true)
 engineIs(0.6, 1.2, 1, "split on, fill")
 assert(splitCalls[#splitCalls][2] == 0, "pads apart")
-assert(hasLog("split: view fill, scales 0.60 1.20"), "view logged")
+assert(hasLog("split: view fill, tb, scales 0.60 1.20"), "view logged")
 Sp.applyEngine(false, -1)
 engineIs(1, 1, 0, "split off")
 
@@ -186,44 +186,46 @@ local function fn(name)   -- "Coop.splitViewNext" -> the function
 end
 local function row(n) return Scorer.GetItem(0, "Itm" .. n) end
 
--- The screen as the mod lays it out: eight rows, nothing on top of another, a ring of links.
+-- The screen as the mod lays it out: nine rows, nothing on top of another, a ring of links.
 local function checkLayout(what)
   assert(Coop.videoRows == true, what .. ": rows inserted")
-  for i = 1, 8 do assert(row(i), what .. ": Itm" .. i) end
-  assert(not row(9), what .. ": no ninth row")
+  for i = 1, 9 do assert(row(i), what .. ": Itm" .. i) end
+  assert(not row(10), what .. ": no tenth row")
   assert(string.find(row(4).Text, "Display mode", 1, true) and string.find(row(5).Text, "Refresh rate", 1, true) and
-         string.find(row(6).Text, "Split screen: ", 1, true), what .. ": the mod's rows 4-6: " .. tostring(row(6).Text))
-  assert(row(7).OnAccept == "Menu.VideoAdvancedMenu" and row(8).OnAccept == "Menu.ConfigProto", what .. ": Advanced, Back")
+         string.find(row(6).Text, "Split screen: ", 1, true) and string.find(row(7).Text, "Split layout: ", 1, true),
+         what .. ": the mod's rows 4-7: " .. tostring(row(6).Text) .. " / " .. tostring(row(7).Text))
+  assert(row(8).OnAccept == "Menu.VideoAdvancedMenu" and row(9).OnAccept == "Menu.ConfigProto", what .. ": Advanced, Back")
   local step = row(2).Y - row(1).Y
   assert(step >= 30, what .. ": step " .. step)
-  for i = 2, 6 do
-    assert(row(i).Y - row(i - 1).Y == step, what .. ": row " .. i .. " one step below row " .. (i - 1) ..
+  local mstep = math.min(step, math.floor((445 - row(3).Y) / 5))   -- (the mod's rows go closer, coop.lua layoutVideo)
+  for i = 2, 7 do
+    assert(row(i).Y - row(i - 1).Y == (i <= 3 and step or mstep), what .. ": row " .. i .. " one step below row " .. (i - 1) ..
       " (" .. row(i - 1).Y .. " -> " .. row(i).Y .. ")")
     assert(row(i).X == 100, what .. ": row " .. i .. " at X 100, got " .. tostring(row(i).X))
   end
-  local adv, back = row(7), row(8)
-  assert(adv.Y == back.Y and adv.Y - row(6).Y >= 30, what .. ": Advanced/Back below the last row (" .. adv.Y .. ")")
+  local adv, back = row(8), row(9)
+  assert(adv.Y == back.Y and adv.Y - row(7).Y >= 30, what .. ": Advanced/Back below the last row (" .. adv.Y .. ")")
   assert(adv.Y >= 380 and adv.Y <= 445, what .. ": Advanced/Back on the screen (Y " .. adv.Y .. ", the mod's main menu goes to 445)")
   assert(adv.X == 60 and back.X == 440, what .. ": Advanced left, Back right")
   -- nothing else on rows 1-6's lines or on the buttons' line
-  for i = 1, 8 do
-    for j = i + 1, 8 do
-      if not (i == 7 and j == 8) then
+  for i = 1, 9 do
+    for j = i + 1, 9 do
+      if not (i == 8 and j == 9) then
         assert(math.abs(row(i).Y - row(j).Y) >= 30, what .. ": Itm" .. i .. " and Itm" .. j .. " overlap")
       end
     end
   end
   -- down: 1..8 and back to 1; up: the other way, both buttons up to the last row
   local seen, at = {}, "Itm1"
-  for _ = 1, 8 do seen[#seen + 1] = at at = Scorer.GetItem(0, at).Down end
-  assert(table.concat(seen, ",") == "Itm1,Itm2,Itm3,Itm4,Itm5,Itm6,Itm7,Itm8" and at == "Itm1",
+  for _ = 1, 9 do seen[#seen + 1] = at at = Scorer.GetItem(0, at).Down end
+  assert(table.concat(seen, ",") == "Itm1,Itm2,Itm3,Itm4,Itm5,Itm6,Itm7,Itm8,Itm9" and at == "Itm1",
     what .. ": down " .. table.concat(seen, ",") .. " -> " .. tostring(at))
-  for i = 2, 6 do assert(row(i).Up == "Itm" .. (i - 1), what .. ": Itm" .. i .. ".Up " .. tostring(row(i).Up)) end
-  assert(adv.Up == "Itm6" and back.Up == "Itm6", what .. ": buttons up to the split row")
-  assert(adv.Right == "Itm8" and back.Left == "Itm7" and back.Right == "Itm7" and adv.Left == "Itm8", what .. ": Advanced <-> Back")
-  local onL = {"Coop.displayModePrev", "Coop.displayHzPrev", "Coop.splitViewPrev"}
-  local onR = {"Coop.displayModeNext", "Coop.displayHzNext", "Coop.splitViewNext"}
-  for k = 1, 3 do
+  for i = 2, 7 do assert(row(i).Up == "Itm" .. (i - 1), what .. ": Itm" .. i .. ".Up " .. tostring(row(i).Up)) end
+  assert(adv.Up == "Itm7" and back.Up == "Itm7", what .. ": buttons up to the layout row")
+  assert(adv.Right == "Itm9" and back.Left == "Itm8" and back.Right == "Itm8" and adv.Left == "Itm9", what .. ": Advanced <-> Back")
+  local onL = {"Coop.displayModePrev", "Coop.displayHzPrev", "Coop.splitViewPrev", "Coop.splitLayoutPrev"}
+  local onR = {"Coop.displayModeNext", "Coop.displayHzNext", "Coop.splitViewNext", "Coop.splitLayoutNext"}
+  for k = 1, 4 do
     local r = row(3 + k)
     assert(r.Left == "" and r.Right == "", what .. ": Itm" .. (3 + k) .. " not linked left/right")
     assert(r.onLeft == onL[k] and r.onRight == onR[k], what .. ": Itm" .. (3 + k) .. " switches")
@@ -290,7 +292,7 @@ Menu.SaveConfig2(0, "Itm1")
 wholeView("whole chosen")
 Sp.applyEngine(true)
 engineIs(1, 1, 2, "split on, whole")
-assert(hasLog("split: view whole, scales 1.00 1.00"), "whole logged")
+assert(hasLog("split: view whole, tb, scales 1.00 1.00"), "whole logged")
 -- a display mode change still applies as before (and the split line is not written again)
 local before = files[Coop.DISPLAY_FILE]
 Menu.VideoMenu(0, "Itm3")
@@ -360,6 +362,7 @@ for _, lang in ipairs({"en", "ru", "de", "es", "fr", "it"}) do
     rows[#rows + 1] = Coop.text("hz") .. ": " .. v .. " " .. Coop.text("fullonly")
   end
   for _, v in ipairs({"fill", "closer", "whole"}) do rows[#rows + 1] = Coop.text("split") .. ": " .. Coop.text("split" .. v) end
+  for _, v in ipairs({"tb", "sbs"}) do rows[#rows + 1] = Coop.text("splitlayout") .. ": " .. Coop.text("lay" .. v) end
   for _, r in ipairs(rows) do
     assert(#r <= 33, lang .. ": Video row of " .. #r .. " characters: " .. r)
   end
@@ -388,6 +391,53 @@ cfg.splitview = nil
 cfg.splittagx = false
 assert(H.splitPlace(400, 240) == 400 and H.splitPlace(100, 50) == 100, "cfg.splittagx = false: as before")
 cfg.splittagx = nil
+
+-- 7b. Side by side (split.c modes 3 and 4): the layout row of the Video screen, its line in the file, the scales turned
+-- for a tall half (x = 2 y), the plates' place (the half is twice as high as the HUD's box).
+files[Coop.DISPLAY_FILE] = "aspect\t1.777778\nsplit\tfill\n"
+fresh()
+assert(Coop.layoutChoice() == 1 and Sp.layout() == "tb" and not Sp.side(), "default layout top / bottom")
+Menu.VideoMenu(0, "Itm3")
+checkLayout("mock screen (layout)")
+assert(row(7).Text == "Split layout: Top / bottom", "layout row: " .. row(7).Text)
+fn(row(7).onRight)(0, "Itm7")
+assert(row(7).Text == "Split layout: Side by side", "layout right: " .. row(7).Text)
+assert(Sp.layout() == "tb", "the layout changes only with Accept")
+fn(row(7).onLeft)(0, "Itm7")
+assert(row(7).Text == "Split layout: Top / bottom", "layout left (around)")
+fn(row(7).onRight)(0, "Itm7")
+Menu.SaveConfig2(0, "Itm1")
+assert(files[Coop.DISPLAY_FILE] == "aspect\t1.777778\nsplit\tfill\nlayout\tsbs\n", "file: " .. string.format("%q", files[Coop.DISPLAY_FILE]))
+assert(hasLog("display: split screen layout sbs"), "layout logged")
+assert(Sp.layout() == "sbs" and Sp.side() and Sp.mode() == 3, "side by side, filled: mode 3")
+scalesAre(1.2, 0.6, "fill side by side")
+Sp.applyEngine(true)
+engineIs(1.2, 0.6, 3, "split on, fill, side by side")
+assert(hasLog("split: view fill, sbs, scales 1.20 0.60"), "layout in the view log")
+cfg.splitview = "closer"
+scalesAre(1.5, 0.75, "closer side by side")
+cfg.splitview = "whole"
+assert(Sp.mode() == 4 and Sp.scales() == nil, "whole side by side: mode 4")
+Sp.applyEngine(true)
+engineIs(1, 1, 4, "split on, whole, side by side")
+cfg.splitview = nil
+-- nameplates: y twice as far from the middle, x as it is
+local x2, y2 = H.splitPlace(400, 300)
+assert(x2 == 400 and y2 == 360, "fill, side by side: y doubled from the middle: " .. tostring(x2) .. " " .. tostring(y2))
+assert(H.splitPlace(100, 240) == 100, "side by side: the left middle band shows")
+assert(H.splitPlace(100, 150) == nil, "side by side: a corner (y doubled to 60) has no plate")
+cfg.splitlayout = "tb"
+assert(Sp.layout() == "tb" and Sp.mode() == 1, "cfg.splitlayout wins (tests)")
+cfg.splitlayout = nil
+-- a file without the layout line (0.3.5 and older), a wrong one
+files[Coop.DISPLAY_FILE] = "aspect\t1.777778\nsplit\tfill\n"
+fresh()
+assert(Sp.layout() == "tb", "no layout line: top / bottom")
+files[Coop.DISPLAY_FILE] = "layout\tdiagonal\n"
+fresh()
+assert(Sp.layout() == "tb", "unknown layout: top / bottom")
+files[Coop.DISPLAY_FILE] = "aspect\t1.777778\nsplit\tfill\n"
+fresh()
 
 -- 8. The game's own Video screen (its decompiled menu.lua), when it is there.
 local f = io.open(MENU_LUA, "r")

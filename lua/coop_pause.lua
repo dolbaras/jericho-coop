@@ -512,6 +512,13 @@ function CP.mainRows()
       end,
     }
   end
+  if canSplit and Sp.side then
+    -- (the split screen layout, the Video screen's row too: kept in coop:display.txt; the pause menu holds the
+    -- split, so the new layout shows when the game goes on)
+    rows[#rows + 1] = {key = "layout", cyc = true,
+      text = function() return Coop.text("splitlayout") .. ": " .. Coop.text("lay" .. Sp.layout()) end,
+      act = function(d) CP.layoutStep(d) end}
+  end
   local info = CP.pads()
   if info then
     local two = Sp and Sp.on
@@ -532,6 +539,19 @@ function CP.mainRows()
   end
   rows[#rows + 1] = {key = "nick", edit = true, text = function() return CP.nickField() end}
   return rows
+end
+
+-- The layout row: the next / previous layout, written to coop:display.txt at once (the Video screen's row writes it
+-- with Accept) and the Video screen's pending choice kept in step.
+function CP.layoutStep(dir)
+  local at = Coop.layoutChoice()
+  local n = (at - 1 + (dir or 1)) % #Coop.SPLIT_LAYOUTS + 1
+  local k = Coop.SPLIT_LAYOUTS[n]
+  Coop.saveDisplay("layout", k)
+  if Coop.disp then Coop.disp.layout = n end
+  if Coop.dispSaved then Coop.dispSaved.layout = n end
+  cfg.splitlayout = nil
+  Coop.log("pause menu: split screen layout " .. k)
 end
 
 function CP.shape()
