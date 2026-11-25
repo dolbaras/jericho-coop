@@ -315,7 +315,7 @@ CP.pref = {-2, -2}   -- player 1, player 2: -2 auto, -1 keyboard + mouse (no pad
 
 function CP.pads()
   local ok, m0, m1, n, c0, c1 = pcall(Net.CoopKey, -6)
-  if not ok or m0 == nil then return nil end
+  if not ok or m0 == nil or n == nil then return nil end   -- (a dinput8.dll of before this page answers -6 as a key: no pad rows)
   local raw = {pcall(Net.CoopKey, -3)}
   local found = {}
   if raw[1] and raw[2] ~= nil then
@@ -370,6 +370,7 @@ end
 -- The rules (the lobby's rows, the host's choice, broadcast as lset)
 ------------------------------------------------------------------------------
 
+CP.CLOSE_DELAY = 0.7   -- seconds between "removed" and closing the peer
 CP.ACT_MODES = {"players", "humans", "ai"}
 CP.SCALINGS = {"off", "light", "full"}
 CP.QTE_MODES = {"normal", "auto", "shared"}
@@ -596,9 +597,10 @@ function CoopPause.RemoveYes()
   if peer and Coop.isHost() then
     Coop.log("pause menu: host removes peer " .. peer)
     Net.CoopSend(peer, 1, "removed")
-    Net.CoopClose(peer)
-    CP.kicked = CP.kicked or {}
-    CP.kicked[peer] = Net.CoopTime()
+    -- (the send goes through the network thread's queue; Net.CoopClose(peer) acts at once and the message was dropped
+    -- by it in the live run 2026-11-25: the close follows a moment later, CP.update)
+    CP.closeAt = CP.closeAt or {}
+    CP.closeAt[peer] = Net.CoopTime() + CP.CLOSE_DELAY
   end
   CP.sel = nil
   CP.Open()
@@ -703,6 +705,17 @@ function CP.update()
   if CP.p2pending and now >= (CP.nextTry or 0) then
     CP.nextTry = now + 1
     CP.tryP2()
+  end
+  if CP.closeAt then
+    for peer, t in pairs(CP.closeAt) do
+      if now >= t then
+        CP.closeAt[peer] = nil
+        Net.CoopClose(peer)
+        CP.kicked = CP.kicked or {}
+        CP.kicked[peer] = now
+        Coop.log("pause menu: peer " .. peer .. " closed after the removed message")
+      end
+    end
   end
   -- a removed peer that no "leave" came for: handled as left after 3 s
   if CP.kicked then
