@@ -220,6 +220,7 @@ function Sp.applyEngine(on, pads)
   if on then sx, sy = Sp.scales() end
   Game.Set("CameraViewScaleY", sy or 1)
   Game.Set("CameraViewScaleX", sx or 1)
+  Sp.scaleKey = (sx or 1) .. "," .. (sy or 1)
   Net.CoopSplit(on and Sp.mode() or 0, pads or (on and 0 or -1))
   if on then
     local v = Sp.view()
@@ -269,6 +270,7 @@ function Sp.resetEngine()
   Game.Set("CameraViewScaleX", 1)
   Game.Set("CameraViewScaleY", 1)
   if Net.CoopSplit then Net.CoopSplit(0, -1) end
+  Sp.scaleKey = nil
   Sp.applyFx(false)
   Sp.fx, Sp.fxShown, Sp.bodyVis, Sp.bodyFps, Sp.shownFor = nil, nil, {}, {}, nil
 end
@@ -395,6 +397,15 @@ function Sp.frame()
   if not hold then
     -- split.c says which half the next drawn frame fills; the engine draws the slot set
     -- now in the frame after (found by test: the other slot).
+    -- (a layout or view chosen while the split goes on: the scales follow at once, not at the next menu)
+    local sx, sy = Sp.scales()
+    local key = (sx or 1) .. "," .. (sy or 1)
+    if key ~= Sp.scaleKey then
+      Sp.scaleKey = key
+      Game.Set("CameraViewScaleY", sy or 1)
+      Game.Set("CameraViewScaleX", sx or 1)
+      Coop.log("split: view " .. tostring(Sp.view().key) .. ", " .. Sp.layout() .. ", scales " .. key)
+    end
     local slot = 1 - Net.CoopSplit(Sp.mode())
     Game.Set("R_SplitScreenCamera", Sp.camSwap and 1 - slot or slot)
     -- Player 1's flashlight is the engine's camera light: it would light player 2's view

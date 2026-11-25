@@ -27,6 +27,11 @@ New in 0.3.6
   the other players see them, read-only). Everything is reachable with the keyboard and mouse alone.
 - The mod's name, version and link are shown in the main menu at the start (as before) and now also on
   the pause menu's co-op page.
+- Split screen layout: besides one view above the other (the default) the two views can stand side by
+  side, each in a tall half, with its own HUD in the half's middle and the corner items (weapon, squad,
+  health) at the half's top and bottom edges. A row "Split layout" in the game's Video screen (applied
+  with Accept) and on the pause menu's co-op page (applied when the menu closes); the existing
+  "Split screen" row still chooses fill / closer / whole picture for either layout.
 
 New in 0.3.5
 - Joining a running game: a player who joins from the lobby's join screen while the host is
@@ -360,6 +365,12 @@ game draws, in memory, and writes nothing until F11.
   остальные игроки видят их, но не меняют). Всё доступно с клавиатуры и мыши.
 - Название мода, версия и ссылка показываются в главном меню при запуске (как раньше), а теперь и
   на странице совместной игры в меню паузы.
+- Раскладка разделённого экрана: кроме «один вид над другим» (по умолчанию) два вида можно поставить
+  рядом, каждый в высокой половине, со своим интерфейсом посередине половины и угловыми элементами
+  (оружие, отряд, здоровье) у верхнего и нижнего краёв половины. Строка «Раскладка» в экране «Видео»
+  игры (применяется кнопкой «Принять») и на странице совместной игры в меню паузы (применяется,
+  когда меню закрыто); строка «Разделённый экран» по-прежнему выбирает вид: во всю ширину / крупный
+  план / весь кадр, для любой раскладки.
 
 Новое в 0.3.5
 - Подключение к идущей игре: игрок, который заходит с экрана подключения лобби, когда хост уже
