@@ -100,7 +100,7 @@ Live checks before a release (0.3.4 on): the lab's test windows are frameless 12
 the same game settings on both test PCs; the lab's own notes list the checks (two-PC campaign, split screen, story splits, the
 installer and update rehearsals, the collector).
 
-Version mixing: 0.3.5 adds the kinds `inlevel` (host to a peer that just connected to a running level), `lset` (the session settings for a late joiner) and `eheart` (Nanna's / Utu's heart state), and lets a menu client send the in-level `hello`; `docs/architecture.md`. Lua tests: 18 from 0.3.5 (`join_mock_test.lua` is new). Version mixing: 0.3.4 adds message fields (`hit` carries a reward kind, `skipvote` the voter) and kinds (`trk`, `pic`, `gr`, `grs`,
+Version mixing: 0.3.6 adds the kinds `removed`, `nick` and `p2` (the pause page: the host removes a player, a client's nickname and split screen player 2) and the DLL calls `Net.CoopKey(-5 / -6)` (the pause page's device choice; a page on an older DLL shows no input rows); players of different versions never play together. Lua tests: 18 (`lang_mock_test.lua` asks for 31 text tables, 1855 texts). Version mixing: 0.3.5 adds the kinds `inlevel` (host to a peer that just connected to a running level), `lset` (the session settings for a late joiner) and `eheart` (Nanna's / Utu's heart state), and lets a menu client send the in-level `hello`; `docs/architecture.md`. Lua tests: 18 from 0.3.5 (`join_mock_test.lua` is new). Version mixing: 0.3.4 adds message fields (`hit` carries a reward kind, `skipvote` the voter) and kinds (`trk`, `pic`, `gr`, `grs`,
 `grx`, `docs/architecture.md`); players of different versions never play together (the lobby's version check), so nothing old has to
 understand them.
 
@@ -186,6 +186,30 @@ record looks like a player's; then check the record, that both shortcuts were re
 that uninstalling removes them. Before a release, also run every published version through the new installer
 (`lab/oldversions_test.ps1`, plus `-Chain` and `-RemoveOld`): the folder must end equal to
 the clean game after removal.
+
+## Release log: 0.3.6
+
+**0.3.6, prepared 2026-11-26 from branch `pause-menu` (NOT published at the time of writing: the commands are in `notes/release-036-prep.md` of the workspace).**
+Assets, with the SHA-256 the build gives: `jericho-coop-0.3.6.zip` `d771cee9c04c3b4da9a766086582a013f5cc1fd70ad1e4b43ef862b7f60154c5`, `jericho-coop-setup-0.3.6.exe`
+`86f0bb82ac05d46f31592d4321dcab10930956ba4003b0767b70ccbd10ee4803`; the DLL inside is `bin\dinput8.dll` `171392d28266e3fac71613e4b3aa7ed977e0188efcf03f01c34db0d9183303ed`
+(`native\` last changed in commit 3afd599). Built by `lab\rel036\pkg036.sh jericho` from a clean clone of the branch (zip: 89 entries, no `\` in names, `unzip -t` clean,
+`files\coop\version.txt` 0.3.6, the collector files equal the workspace's, privacy grep over the files and the exe: no hits).
+
+New in this release: the Co-op page in the pause menu (`coop_pause.lua`: players and ping, the version line, Player 2 on / off, input device rows,
+host: Remove player and rules, nickname; messages `removed`, `nick`, `p2`), keyboard + mouse with one gamepad chosen per player (`Net.CoopKey(-5, -6)`), the mod's
+name / version / link from one place (`Coop.NAME`, `Coop.VERSION`, `Coop.URL`) at the game's start and on the page, and the side by side split screen layout
+(`split.c` modes 3 and 4, the Video screen's and the pause page's "Split layout" row); six languages. Fix found while testing: the host's close of a removed peer
+came in the same moment as the `removed` message and dropped it (now 0.7 s later).
+
+Checks before publishing: see `notes/releases/relnotes-036.md` (the list shipped with the release) and `notes/release-036-prep.md`. Package tests (hidden desktop, main PC):
+installer test 56/56 (with the published 0.3.5 as `-OldZip`), setup exe test (0 failures), every published version 0.1.0 / 0.2.2 / 0.2.9 / 0.3.4 / 0.3.5 updated and removed
+(folder ends as the clean game), chain 0.2.9 -> 0.3.4 -> 0.3.5 -> 0.3.6, `-RemoveOld` 0.3.5, self-update 0.3.5 -> 0.3.6 through a local feed 10/10, collector test 114/114,
+texts test 1219/1219, 18 Lua tests. N100: the package installed from the setup exe into a fresh copy of the game, the DLL and every Lua file equal the zip's, label,
+pause page, both layouts, keyboard + mouse with one gamepad (real keys).
+
+Checks after publishing (to do, read only): the release is not a draft or pre-release, `releases/latest` is `v0.3.6`, both digests equal the local files; the
+published 0.3.5's own launcher updates a stand-in game through the REAL feed (`lab\rel035\selfupdate_realfeed.ps1`, no `-Feed`, hidden desktop): `installed 0.3.5,
+latest v0.3.6`, `checksum ok`, installer exit 0, version 0.3.6, both shortcuts kept and refreshed.
 
 ## Release log: 0.3.5
 
