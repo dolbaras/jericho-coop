@@ -60,7 +60,7 @@ New in 0.3.4
 Requirements
 - Your own copy of the game. Tested: retail DVD release (Jericho.exe SHA-256
   7fb5b759823283a83b685adc4848289a149f520ddbab6dbc7f9e6131b15d2a62), Windows 10 and 11.
-  Other versions are untested.
+  A licensed copy is recommended; on other versions stable work is not guaranteed.
 - Every player needs the same mod version (the lobby says so when they differ).
 
 Install
@@ -292,12 +292,15 @@ Refresh rate (the same screen): Auto (the game's default) or one your monitor ha
 resolution, in full screen.
 
 Split screen
-A second player on the same PC, in the same game: the screen is split top and bottom, each
-player with their own view and HUD. In the lobby pick "Player 2 (gamepad)" and their
+A second player on the same PC, in the same game: the screen is split in two, one view above the
+other (the default) or side by side (see "Layout" below), each player with their own view and HUD. In the lobby pick "Player 2 (gamepad)" and their
 character; it works in a hosted game and when you join one (up to 4 players in a session).
 - Gamepads: with two connected, player 1 uses the first (and keyboard + mouse), player 2 the
   second; with one connected, it is player 2's and player 1 plays with keyboard + mouse. A
   gamepad plugged in or out during play is assigned again within a few seconds (player 2 first).
+  The rows "Input device" / "Player 1 input" / "Player 2 input" on the pause menu's Co-op page
+  change that: Auto (the rule above), Keyboard + mouse (player 1) or Gamepad 1 / 2 for each
+  player on this PC; a gamepad both want stays with the one who chose it last.
 - In menus and cutscenes the screen is whole again and both gamepads work there.
 - When player 2 takes a squad member whose first-person weapon the mod builds for the level
   (in Act 1 everyone's but Ross's), the screen is whole for about a second, each gamepad still
@@ -310,6 +313,13 @@ character; it works in a hosted game and when you join one (up to 4 players in a
   The choice applies after Accept on the Configuration screen. In every view the HUD keeps its
   normal shape: its corners (weapons and ammo, powers, squad, SMOD's health) sit at the screen's
   edges and only the crosshair, messages and subtitles stay in the middle.
+- Layout (0.3.6): Configuration -> Video -> "Split layout" (also a row on the pause menu's Co-op
+  page) chooses top / bottom (default) or side by side: each player gets a tall half, the HUD
+  sits in the middle of the half and its corner items (weapon and ammo, powers, squad, health) at
+  the half's top and bottom edges. The views above work for both layouts (in the side by side
+  layout "Whole picture" leaves black bars above and below). The Video screen applies the choice
+  after Accept, the pause page when the menu is closed. Cutscenes and menus are whole screen in
+  both. Seen in tests on 1280x720 and 1024x768 windows, see the release notes for what was not.
 - Each player sees their own arms and the other player's whole body, and the screen effects
   of a power (blur, colours, noise) only in the half of the player who uses it. Delgado's fire
   barrier flames are not shown in split screen (they would cover both halves); the barrier
@@ -399,7 +409,7 @@ game draws, in memory, and writes nothing until F11.
 Что нужно
 - Своя копия игры. Проверено на розничной DVD-версии (Jericho.exe SHA-256
   7fb5b759823283a83b685adc4848289a149f520ddbab6dbc7f9e6131b15d2a62), Windows 10 и 11.
-  Другие версии не проверялись.
+  Рекомендуется лицензионная копия; на других версиях стабильная работа не гарантируется.
 - Мод должен стоять у всех игроков, одной и той же версии (если версии разные, лобби об
   этом скажет).
 
@@ -629,13 +639,16 @@ autoexec.lua (FullScreen); окно всё равно можно сделать 
 монитора при этом разрешении, в полном экране.
 
 Сплитскрин
-Второй игрок на том же ПК, в той же игре: экран делится на верх и низ, у каждого игрока свой
-вид и свой HUD. В лобби выберите «Игрок 2 (геймпад)» и его персонажа; работает и в своей
+Второй игрок на том же ПК, в той же игре: экран делится на две части, один вид над другим (по
+умолчанию) или рядом (см. «Раскладка» ниже), у каждого игрока свой вид и свой HUD. В лобби выберите «Игрок 2 (геймпад)» и его персонажа; работает и в своей
 игре, и при подключении к чужой (в сессии до 4 игроков).
 - Геймпады: если подключены два, у игрока 1 первый (и клавиатура с мышью), у игрока 2 второй;
   если подключён один, он у игрока 2, а игрок 1 играет клавиатурой и мышью. Геймпад,
   подключённый или отключённый во время игры, назначается заново за несколько секунд (сначала
-  игроку 2).
+  игроку 2). Строки «Устройство ввода» / «Игрок 1: ввод» / «Игрок 2: ввод» на странице
+  «Совместная игра» меню паузы меняют это: Авто (правило выше), Клавиатура и мышь (игрок 1) или
+  Геймпад 1 / 2 для каждого игрока на этом ПК; геймпад, который хотят оба, остаётся у выбравшего
+  последним.
 - В меню и сюжетных сценах экран снова целый, и там работают оба геймпада.
 - Когда игрок 2 берёт бойца, чьё оружие от первого лица мод собирает для уровня (в акте 1 —
   у всех, кроме Росса), экран примерно на секунду становится целым, а каждый геймпад по-прежнему
@@ -648,6 +661,14 @@ autoexec.lua (FullScreen); окно всё равно можно сделать 
   Выбор применяется после подтверждения на экране «Конфигурация». В любом виде HUD в своих
   обычных пропорциях: его углы (оружие и патроны, способности, отряд, здоровье SMOD) стоят у
   краёв экрана, а в середине остаются только прицел, сообщения и субтитры.
+- Раскладка (0.3.6): Конфигурация -> Видео -> «Раскладка» (есть и строка на странице «Совместная
+  игра» меню паузы) выбирает «Сверху и снизу» (по умолчанию) или «Слева и справа»: у каждого игрока
+  высокая половина, HUD стоит посередине половины, а угловые элементы (оружие и патроны,
+  способности, отряд, здоровье) — у её верхнего и нижнего краёв. Виды выше работают в обеих
+  раскладках (в раскладке рядом «Весь кадр» оставляет чёрные полосы сверху и снизу). Экран
+  «Видео» применяет выбор после «Принять», страница паузы — когда меню закрыто. Сцены и меню в
+  обеих раскладках на весь экран. Проверено в тестах на окнах 1280x720 и 1024x768, чего не
+  проверено — в заметках о выпуске.
 - Каждый видит свои руки и второго игрока целиком, а экранные эффекты способностей (размытие,
   цвет, шум) — только в половине того, кто ими пользуется. Пламя огненного барьера Дельгадо в
   сплитскрине не показывается (оно закрыло бы обе половины), сам барьер работает.

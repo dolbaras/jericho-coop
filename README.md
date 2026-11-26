@@ -15,7 +15,7 @@ Until 0.2.3 the mod was called "Jericho Co-op". The repository and file names st
 
 ## Status
 
-**Version 0.3.5** ([release notes](https://github.com/dolbaras/jericho-coop/releases/latest)): a player can join a game that is already running: from the lobby's join screen the game loads the host's level with the host's save state, seats the newcomer on a free body, and brings enemies (the ones already killed included), doors and breakables up to the host's state. Nanna's and Utu's heart state (shielded, covered, exposed) now reaches every PC: up to 0.3.4 a joining player's copy of them stayed shielded and the player's shots at them did not register. All of it was seen in the running game on two PCs (a real client joining from the menu; a client's damage on the exposed hearts of Nanna and Utu); nobody outside the lab has played 0.3.5 yet.
+**Version 0.3.6** ([release notes](https://github.com/dolbaras/jericho-coop/releases/latest)): a **Co-op page in the pause menu** (a "Co-op" row before Options, in every session: who plays and as whom with the ping, the mod's name, version and link at the top, Player 2 on / off on a split screen, the input device of each local player, the nickname, and for the host "Remove player..." and the session rules), **keyboard + mouse plus one gamepad** chosen per player there, the **mod's name, version and link** also at the start in the main menu, and a second **split screen layout: side by side** (each player a tall half; "Split layout" in the game's Video screen and on the pause page) next to top / bottom. All of it was seen in the running game on the test PCs; the release notes say what was not. Nobody outside the lab has played 0.3.6 yet.
 
 How it is tested: the whole campaign runs through level by level with two real games on two PCs (a playthrough bot plays both sides, both branches of the Lost Patrol included), every story split is played with a real host and client, and every in-engine cutscene is compared with the original. Human playthroughs started with 0.2.1 over Steam; people have played missions 1-8 so far. Every player needs the same version of the mod (the lobby says so when they differ).
 
@@ -29,6 +29,9 @@ How it is tested: the whole campaign runs through level by level with two real g
 | Local network: join from the list or by IP (UDP 28100) | ✅ |
 | Steam: no ports or IPs, join friends' games, invites from the lobby (the mod runs as Valve's free sample app "Spacewar", see `docs/steam-notice.txt`) | 🟨 a session between two different networks (relay) and joining from the Steam friends list are not tested |
 | Split screen: a second player on one PC with a gamepad, also together with players on other PCs; each half filled by default (Configuration -> Video -> Split screen) | ✅ |
+| Split screen layout: top / bottom (default) or side by side, each with the fill / closer / whole views (Configuration -> Video -> Split layout, or the pause page's row) | 🟨 seen on test displays and several window shapes; not seen on a real wide monitor, not played by people |
+| Co-op page in the pause menu: players and ping, mod name / version / link, Player 2 on / off, input device per player (keyboard + mouse, gamepad 1 / 2), nickname, host: remove player and the session rules | 🟨 seen with real gamepad and keyboard input on the test PCs and in a two-PC session; typing a nickname with a real keyboard on the page and the "removed" notice screen were not seen |
+| The mod's name, version and link when the game starts (main menu) and on the pause page | ✅ |
 | Each player controls one squad member, the others stay AI; players see each other move, aim, shoot and use their powers, with nameplates | ✅ |
 | Fighting and abilities of every squad member shown to the other players (shots, reloads, melee, powers, for human and AI characters) | ✅ not seen in tests: AI Delgado's dragon, a real quick-time event |
 | Squad orders per player: each fire team (Alpha, Omega) follows one player; in Act 1 Ross's player leads everyone, as in the original | ✅ |
@@ -59,10 +62,10 @@ The setup exe is not code-signed, so Windows SmartScreen may warn ("More info" -
 
 ## Requirements
 
-- Your own copy of the game. Tested: the retail DVD release (`Jericho.exe` SHA-256 `7fb5b759823283a83b685adc4848289a149f520ddbab6dbc7f9e6131b15d2a62`) on Windows 10 and 11; other versions are untested. The installer only sets the retail exe's large-address-aware flag (4 GB of memory; the original is kept and put back on uninstall) and builds `Pack1.packed` from your own game files.
+- Your own copy of the game. Tested: the retail DVD release (`Jericho.exe` SHA-256 `7fb5b759823283a83b685adc4848289a149f520ddbab6dbc7f9e6131b15d2a62`) on Windows 10 and 11. A licensed copy is recommended; on other versions stable work is not guaranteed. The installer only sets the retail exe's large-address-aware flag (4 GB of memory; the original is kept and put back on uninstall) and builds `Pack1.packed` from your own game files.
 - Every player needs the same version of the mod.
 - Local network: UDP 28100 (game) and UDP 28199 (finding games); allow the game in Windows Firewall. Over the internet the host forwards UDP 28100, or the players use a virtual LAN. Steam: no ports; Steam running on every PC, the players are Steam friends.
-- Split screen: a gamepad for the second player.
+- Split screen: a gamepad for the second player (player 1 plays with keyboard + mouse or a gamepad of their own; the pause page's input rows choose).
 
 ## How to play
 
@@ -77,8 +80,10 @@ The setup exe is not code-signed, so Windows SmartScreen may warn ("More info" -
 |---|---|
 | Hold T | puts you next to the host's character when the story has cut you off from the squad |
 | F11 | saves the last 30 seconds as a video (`clip-<date>-<time>.avi` in the mod's `Coop` folder) |
-| Gamepads in split screen | two connected: player 1 uses the first (and keyboard + mouse), player 2 the second; one connected: it is player 2's |
+| Gamepads in split screen | Auto: two connected: player 1 uses the first (and keyboard + mouse), player 2 the second; one connected: it is player 2's, player 1 keeps keyboard + mouse. The pause menu's Co-op page can set each player's device (keyboard + mouse, gamepad 1 / 2) |
 | Configuration -> Video -> Split screen | Fill (default), Fill (closer) or Whole picture for each half |
+| Configuration -> Video -> Split layout (or the pause page's row) | Top / bottom (default) or side by side |
+| Pause menu -> Co-op | the mod's page: players, Player 2 on / off, input devices, split layout, nickname, host: remove player, rules |
 
 ## Languages
 
@@ -89,7 +94,7 @@ The setup exe is not code-signed, so Windows SmartScreen may warn ("More info" -
 ## Known limits / not verified
 
 - Not tested: a Steam session between two different networks (relay) and joining from the Steam friends list.
-- Nobody outside the lab has played 0.3.5 yet; people have played missions 1-8 so far. Story scripts that assume one player are fixed per level as playtesting finds them (`docs/usrentity-audit.md`).
+- Nobody outside the lab has played 0.3.6 yet; people have played missions 1-8 so far. Story scripts that assume one player are fixed per level as playtesting finds them (`docs/usrentity-audit.md`).
 - Split screen: each view runs at half the frame rate (the engine draws one player's view per frame); Delgado's fire barrier flames are not shown (the barrier itself works). In a split screen game without network players, player 2 joins after the level's opening scene, so player 1 alone can skip that scene. A rare split-screen flicker was reported once and could not be reproduced: an F11 clip of it would help.
 - Joining a running game: seen from the menu on the LAN with one newcomer. Not tested: joining while a cutscene plays, leaving and joining again, joining through Steam, a late joiner with a split screen player 2. A host whose level has no checkpoint yet makes the newcomer play the level's own opening scene alone.
 - Bosses: Nanna's and Utu's fights were run with their AI on the host and a client damaging the exposed hearts; the fly swarms that shield them were not cleared with real weapons, and a pad shot that hits the heart bone was not achieved in the lab. The psychic commander of WWII_Vigil_Inside is not verified.
