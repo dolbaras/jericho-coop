@@ -194,7 +194,7 @@ second, `% 30` 1.5 s, `% 40` 2 s. The level-start guards use it: host 300 ticks 
 | `CoopTime()` | high resolution seconds (`QueryPerformanceCounter`) |
 | `CoopLog(text)` | a line in `coop.log` (or `%JERICHO_COOP_LOG%`) |
 | `CoopBackground(on)` | keep running unfocused, without reading input when not in front |
-| `CoopKey(vk)` | key held, only while the game window is really in front; `(-1, user)` one split screen pad's XInput state; `-2` pad rescan; `-3` raw XInput slots; `(-4, user)` hidden FP model's user (`split.c`) |
+| `CoopKey(vk)` | key held, only while the game window is really in front; `(-1, user)` one split screen pad's XInput state; `-2` pad rescan; `-3` raw XInput slots; `(-4, user)` hidden FP model's user (`split.c`); `(-5, p1, p2)` (0.3.6) the pause page's device choice per local player (-2 auto, -1 keyboard + mouse, n the n-th connected pad), `-6` reads it back (`display_hooks.c compute_map`; an older DLL answers -6 as a key, the page then shows no input rows) |
 | `CoopAnnounce(text)` | host: answer LAN queries (UDP 28199) with text, `""` stops |
 | `CoopDiscover()` | `"ip\|text;..."` LAN games heard in the last 5 s; asks again at most once a second |
 | `CoopFile(path [, "r" / "w", data])` | file exists (game-relative); read or atomically write a `coop:` file |
@@ -324,6 +324,9 @@ Payload fields follow the kind, `|`-separated, in the order given.
 | `pdmg` | host → owner's machine | R | victim, damage, attacker, attacker's x, y, z | `E.onMessage`: `E.origDamage` on the local body (the shooter's place only when its entity is missing here) |
 | `pfire` | host → owner's machine | R | victim, fire duration, fire delay, attacker | `E.onMessage`: `FireRemainTime`/`FireDelayTime`/`Pyromaniac` on the local body (a flamethrower's flame reached it); a client's own copy of the flamer does not set bodies alight (`E.installFlamesClient`) |
 | `phit` | host → owner's machine | R | victim | `E.onMessage`: `Soldier.DoHitStrong` (the hit reaction; the client suppresses its own) |
+| `removed` | host → one peer | R | - | (0.3.6) `coop_pause.lua:CP.onMessage` → `CoopSession.removed()`: the client shows the notice and goes to the menu (`cfg.notice = removed`). The host closes that peer `CP.CLOSE_DELAY` = 0.7 s later (closing in the same moment lost the message) |
+| `nick` | client → host | R | nickname | (0.3.6) the pause page's nickname line; the host rewrites `cfg.seats` and sends `seats` |
+| `p2` | client → host | R | char or `-` | (0.3.6) the client's split screen player 2 switched on / off on the pause page; the host rewrites `cfg.seats` |
 | `eheart` | host → all; host → one (catch-up) | R | class (`SummerianNANNA` / `SummerianUTU`), state 0-2, enemy | (0.3.5) `E.installHeart` wraps `<Class>.OnHeartStateChanged` on the host (the engine AI calls it); the client applies it with the game's own function (ragdoll collision, shield effects, Invulnerable): a client's shots on the heart count |
 | `epart` | host → all; host → one | R | enemy, `seal`/`bomb`/`bombs`, node or 0/1 mask | `E.applyPart`: Behemoth seals and exploding cultists' pustules as the host has them |
 | `eact` | host → all | R | boss, action | `E.onMessage`: a boss's non-locomotion action forced at once (fades, attacks) |
@@ -709,9 +712,10 @@ Who may switch at all is `coop_souls.lua` (seats 1-2 free, 3-4 keep their body).
   and with a foreign camera, a player in third person when one of these begins is put back by the add-ons' own toggle; Jones'
   near-death and the astral slow motions and the F8 easy-QTE toggle off in a session. Analysis and test plan:
   `notes\smod-addons11-analysis.md`. Test: `lua/tests/addon_mock_test.lua`.
+- **`coop_pause.lua`** (`CoopPause`, `CP`; 0.3.6): the "Co-op" row of the pause menu (added by `CoopSession.installMenu`'s `Menu.VerticalMenu` wrapper before Options, any session, `cfg.pausemenu = false` off) and its screens, built from the stock `Menu.VerticalMenu` rows, `Menu.YesNoMenu` and the `!EditText` item: version line (`Coop.NAME`, `Coop.VERSION`, `Coop.URL`), players, Player 2 on / off (`Sp.start` / `Sp.stop`, safe-moment rule `CP.safe`), split layout row, input device rows, host: Remove player and the rules (`lset`), nickname. Messages `removed`, `nick`, `p2`.
 - **`coop_split.lua`** (`CoopSplit`, `Sp`): split screen. User 1 (`UsrControl = 1`), its camera
   `CoopCam1`, HUD in scorer 1, FP model `1FP_<char>`; per frame camera slot alternation with
-  `Net.CoopSplit`, the view of each half (`view`, `scales`, `wide`: the player's Video screen
+  `Net.CoopSplit`, the view of each half (`view`, `scales`, `wide`, `layout`, `side`, `mode`: the player's Video screen
   choice, Fill by default, test overrides `splitview`/`splitsx`/`splitsy` first), visibility per
   view (`showFor`), hold to full screen for scenes and menus, and for `FP_WAKE` (1.2 s,
   `cfg.p2fpwake`, pads apart) after player 2 enters a body whose first-person set the mod built in
@@ -766,7 +770,7 @@ Who may switch at all is `coop_souls.lua` (seats 1-2 free, 3-4 keep their body).
   idle mouse when there is none). Display mode file `coop:video.txt`. Env: `JERICHO_WINPOS`,
   `JERICHO_WINSIZE`, `JERICHO_ADAPTER`, `JERICHO_PADS`, `JERICHO_KBM`, `JERICHO_BACKGROUND`,
   `JERICHO_TEST_NOMOUSE`, `JERICHO_TESTPAD`, `JERICHO_TESTPAD2` (scripted pads 9 and 8).
-- **`split.c`**: device vtable hooks `Reset` (16), `Present` (17), `SetViewport` (47),
+- **`split.c`** (0.3.6: modes 3 and 4 = side by side, user 0 left; mode 3 fills the tall half, mode 4 puts the whole frame in it with black bars above and below; `compose()` left / right RECT, `fit_vp()` the HUD viewports into a whole-screen-shaped box of half the width centred in the half, `draw_hud()` the corner pieces at the half's top and bottom edges): device vtable hooks `Reset` (16), `Present` (17), `SetViewport` (47),
   `DrawPrimitive`/`DrawIndexedPrimitive`/`DrawPrimitiveUP`/`DrawIndexedPrimitiveUP` (81-84),
   vertex buffer `Lock`/`Unlock` (11/12) for HUD shadows: each frame's world goes into its half of
   a composite, HUD draws are placed per user; the frame cap (`cap_wait` in `Present`). Retail-only

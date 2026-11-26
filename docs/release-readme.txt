@@ -319,7 +319,8 @@ character; it works in a hosted game and when you join one (up to 4 players in a
   the half's top and bottom edges. The views above work for both layouts (in the side by side
   layout "Whole picture" leaves black bars above and below). The Video screen applies the choice
   after Accept, the pause page when the menu is closed. Cutscenes and menus are whole screen in
-  both. Seen in tests on 1280x720 and 1024x768 windows, see the release notes for what was not.
+  both. Seen in tests on 1280x720 and 1920x1080 windows; see the
+  release notes for what was not.
 - Each player sees their own arms and the other player's whole body, and the screen effects
   of a power (blur, colours, noise) only in the half of the player who uses it. Delgado's fire
   barrier flames are not shown in split screen (they would cover both halves); the barrier
@@ -667,7 +668,7 @@ autoexec.lua (FullScreen); окно всё равно можно сделать 
   способности, отряд, здоровье) — у её верхнего и нижнего краёв. Виды выше работают в обеих
   раскладках (в раскладке рядом «Весь кадр» оставляет чёрные полосы сверху и снизу). Экран
   «Видео» применяет выбор после «Принять», страница паузы — когда меню закрыто. Сцены и меню в
-  обеих раскладках на весь экран. Проверено в тестах на окнах 1280x720 и 1024x768, чего не
+  обеих раскладках на весь экран. Проверено в тестах на окнах 1280x720 и 1920x1080; чего не
   проверено — в заметках о выпуске.
 - Каждый видит свои руки и второго игрока целиком, а экранные эффекты способностей (размытие,
   цвет, шум) — только в половине того, кто ими пользуется. Пламя огненного барьера Дельгадо в
