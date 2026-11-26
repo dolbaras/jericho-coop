@@ -32,6 +32,16 @@ New in 0.3.6
   health) at the half's top and bottom edges. A row "Split layout" in the game's Video screen (applied
   with Accept) and on the pause menu's co-op page (applied when the menu closes); the existing
   "Split screen" row still chooses fill / closer / whole picture for either layout.
+- Not verified in 0.3.6: a nickname typed with a real keyboard on the pause page (the text was
+  set from the test console, then applied and sent by the mod); the notice text a removed player
+  sees in the main menu; the page's input rows on a second PC of a network session; the pause page
+  and the side by side layout operated with the mouse (they are ordinary menu items) and with
+  Steam as the network; Player 2 switched on during a cutscene; the side by side layout on
+  4:3, 21:9 or wider windows (16:9 windows of 1280x720 and 1920x1080 were seen) and with SMOD's
+  pop-ups; German, French, Spanish and Italian accented letters in the game's own font (the test
+  copies are the Russian edition, whose font shows Cyrillic letters in their place). A partner
+  standing in the outer quarter of a filled half gets the side marker (an arrow with the
+  distance) instead of a nameplate. People have not played 0.3.6 yet.
 
 New in 0.3.5
 - Joining a running game: a player who joins from the lobby's join screen while the host is
@@ -382,6 +392,16 @@ game draws, in memory, and writes nothing until F11.
   игры (применяется кнопкой «Принять») и на странице совместной игры в меню паузы (применяется,
   когда меню закрыто); строка «Разделённый экран» по-прежнему выбирает вид: во всю ширину / крупный
   план / весь кадр, для любой раскладки.
+- Не проверено в 0.3.6: ник, набранный настоящей клавиатурой на странице паузы (текст задавался
+  из тестовой консоли, затем применялся и отправлялся самим модом); текст сообщения, которое
+  убранный игрок видит в главном меню; строки ввода страницы на втором ПК сетевой сессии; работа
+  страницы паузы и раскладки рядом мышью (это обычные пункты меню) и через Steam; включение
+  игрока 2 во время сюжетной сцены; раскладка рядом в окнах 4:3, 21:9 и шире (окна 16:9
+  1280x720 и 1920x1080 видели) и со всплывающими окнами SMOD; буквы с диакритикой в немецком,
+  французском, испанском и итальянском в шрифте самой игры (тестовые копии — русское издание,
+  его шрифт показывает на их месте кириллицу). Напарник во внешней четверти заполненной половины
+  получает боковую метку (стрелку с расстоянием) вместо таблички. Живые игроки 0.3.6 ещё не
+  играли.
 
 Новое в 0.3.5
 - Подключение к идущей игре: игрок, который заходит с экрана подключения лобби, когда хост уже
