@@ -190,9 +190,9 @@ the clean game after removal.
 ## Release log: 0.3.6
 
 **0.3.6, prepared 2026-11-26 from branch `pause-menu` (NOT published at the time of writing: the commands are in `notes/release-036-prep.md` of the workspace).**
-Assets, with the SHA-256 the build gives: `jericho-coop-0.3.6.zip` `d771cee9c04c3b4da9a766086582a013f5cc1fd70ad1e4b43ef862b7f60154c5`, `jericho-coop-setup-0.3.6.exe`
-`86f0bb82ac05d46f31592d4321dcab10930956ba4003b0767b70ccbd10ee4803`; the DLL inside is `bin\dinput8.dll` `171392d28266e3fac71613e4b3aa7ed977e0188efcf03f01c34db0d9183303ed`
-(`native\` last changed in commit 3afd599). Built by `lab\rel036\pkg036.sh jericho` from a clean clone of the branch (zip: 89 entries, no `\` in names, `unzip -t` clean,
+Assets, with the SHA-256 the build gives: `jericho-coop-0.3.6.zip` `15a2f8ab1f93a68a9412924babd19cf7acb250bd2f2a0a95f3348f5efa9c1539`, `jericho-coop-setup-0.3.6.exe`
+`66f8e84db3978588ce20253343accde1d2b26268d7cdcafef240e173b25ac295`; the DLL inside is `bin\dinput8.dll` `171392d28266e3fac71613e4b3aa7ed977e0188efcf03f01c34db0d9183303ed`
+(`native\` last changed in commit 3afd599). Built by `lab\rel036\pkg036.sh jericho` from a clean clone of the branch (zip: 88 entries, no `\` in names, `unzip -t` clean,
 `files\coop\version.txt` 0.3.6, the collector files equal the workspace's, privacy grep over the files and the exe: no hits).
 
 New in this release: the Co-op page in the pause menu (`coop_pause.lua`: players and ping, the version line, Player 2 on / off, input device rows,
