@@ -207,9 +207,9 @@ installer test 56/56 (with the published 0.3.5 as `-OldZip`), setup exe test (0 
 texts test 1219/1219, 18 Lua tests. N100: the package installed from the setup exe into a fresh copy of the game, the DLL and every Lua file equal the zip's, label,
 pause page, both layouts, keyboard + mouse with one gamepad (real keys).
 
-Checks after publishing (to do, read only): the release is not a draft or pre-release, `releases/latest` is `v0.3.6`, both digests equal the local files; the
-published 0.3.5's own launcher updates a stand-in game through the REAL feed (`lab\rel035\selfupdate_realfeed.ps1`, no `-Feed`, hidden desktop): `installed 0.3.5,
-latest v0.3.6`, `checksum ok`, installer exit 0, version 0.3.6, both shortcuts kept and refreshed.
+**Published 2026-12-01** (v0.3.6, Latest, from main `46f5e88`; the zip and the setup exe were built from the same sources, only README.md differs after them). Checks after publishing: the release is not a draft or pre-release, `releases/latest` is `v0.3.6`, both digests equal the local files (zip `15a2f8ab...`, setup exe `66f8e84d...`); the
+published 0.3.5's own launcher updated a stand-in game through the REAL feed (`lab\rel035\selfupdate_realfeed.ps1 -RealFeed`, hidden desktop): `installed 0.3.5,
+latest v0.3.6`, `checksum ok`, installer exit 0, version 0.3.6, both shortcuts kept and refreshed, a second start downloads nothing, uninstall restores the stand-in (10 of 10). A 2560x1080 pass on a test PC (both layouts, pause page, scenes) is in the release notes.
 
 ## Release log: 0.3.5
 
