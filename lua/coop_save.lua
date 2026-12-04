@@ -244,6 +244,8 @@ function CS.installHooks()
     CS.origExit = Game.Exit
     Game.Exit = function(...)
       if Coop.inSession() then pcall(CS.endSession) end
+      -- (the partner hears it now, not after the transport's timeout: Steam leaves the lobby, ENet disconnects)
+      if Coop.inSession() and Net.CoopClose then pcall(Net.CoopClose) end
       return CS.origExit(...)
     end
   end

@@ -381,6 +381,9 @@ static void install_background_hooks(void)
 /* Hide deactivation from the game so it keeps simulating and rendering in the background. */
 static LRESULT CALLBACK background_wndproc(HWND hw, UINT msg, WPARAM wp, LPARAM lp)
 {
+    /* The game is ending: the partner hears it now (0.3.7), not after the network timeout. */
+    if (msg == WM_DESTROY && hw == game_window)
+        coop_net_leave_now();
     if (!run_in_background)
         return CallWindowProcA(game_wndproc, hw, msg, wp, lp);
     switch (msg) {

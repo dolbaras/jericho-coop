@@ -5,6 +5,12 @@
  * of functions installed. */
 int coop_net_install(void);
 
+/* The game's window is being destroyed (the game is ending: Exit game, the close button, Alt+F4): leaves the
+ * session the way Net.CoopClose does (bye to the Steam partners and the lobby left, ENet disconnects sent at once), so
+ * the partner does not wait out the transport's timeout (about 100 s on the LAN, 20 s on Steam). Called on the game's
+ * main thread, the one Lua runs on. No-op without a session. */
+void coop_net_leave_now(void);
+
 /* Appends a timestamped line to %JERICHO_COOP_LOG% (no-op when unset). */
 void coop_log(const char *fmt, ...);
 

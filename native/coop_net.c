@@ -499,6 +499,15 @@ static void close_host(void)
     LeaveCriticalSection(&lock);
 }
 
+/* The game's window is going away: see coop_net.h. */
+void coop_net_leave_now(void)
+{
+    if (!running)
+        return;
+    coop_log("exit: the game window is closing, leaving the session");
+    close_host();
+}
+
 /* ---- Lua functions ---- */
 static int l_host(lua_State *L)
 {

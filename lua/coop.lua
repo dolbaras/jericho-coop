@@ -26,7 +26,7 @@ end
 Net.CoopTime = function() return Net.CoopTimeRaw() - Net.CoopT0 end
 
 Coop = {}
-Coop.VERSION = "0.3.6"      -- players must have the same (lobby check); tools/package.ps1 checks it
+Coop.VERSION = "0.3.7"      -- players must have the same (lobby check); tools/package.ps1 checks it
 Coop.NAME, Coop.URL = "Jericho Co-op+", "github.com/dolbaras/jericho-coop"   -- the menu label (coop_menu.lua) and the pause menu's co-op page (coop_pause.lua)
 Coop.cfg = COOP_CFG
 Coop.level = string.lower(Game.GetLevelPath())

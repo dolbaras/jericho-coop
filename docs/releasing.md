@@ -187,6 +187,28 @@ that uninstalling removes them. Before a release, also run every published versi
 (`lab/oldversions_test.ps1`, plus `-Chain` and `-RemoveOld`): the folder must end equal to
 the clean game after removal.
 
+## Release log: 0.3.7
+
+**0.3.7, prepared 2026-12-04 from branch `rel-037` (NOT published at the time of writing: the commands are in `lab/publish-0.3.7-checklist.md` of the workspace).**
+Assets, with the SHA-256 the build gives: `jericho-coop-0.3.7.zip` `d0ed3a6d1679944b28a348bc1f1d062b7ce636d956afd37263f6a1609a6355d2`, `jericho-coop-setup-0.3.7.exe`
+`ff6999d481891c4703fcee4a325713754af49f5847ba31fda5bc67067e06554a`; the DLL inside is `bin\dinput8.dll` `116acb0ac82f05e9cee7afca358eb9ff70904737acda7b655d9e74f54492e346`
+(`native\` last changed in commit cb185c8; a rebuild differs by the build stamp, so the packaged DLL is the one to keep). Built by `lab\rel037\pkg037.sh jericho` from a clean clone of the branch
+(zip: 88 entries, no `\` in names, `files\coop\version.txt` 0.3.7, the collector files equal the workspace's, privacy grep over the files and the exe: no hits, no binary tracked in the repo).
+
+New in this release: a player who leaves is noticed at once. The game never told its peers it was leaving (a LAN partner waited for the ENet timeout, measured 109 s and 116 s, the body frozen); now
+`Game.Exit` runs `Net.CoopClose` (`lua/coop_save.lua`) and the game window's WM_DESTROY leaves the session (`coop_net_leave_now` in `native/coop_net.c`, called from `background_wndproc` in
+`native/display_hooks.c`: Steam bye + lobby left, ENet disconnect sent). 4-5 s afterwards, either side leaving, LAN and Steam. A first try from DLL_PROCESS_DETACH did not work (the packet never left
+at that point) and was dropped. Audited against the Revelations findings (exit-time net thread race: none, the game never calls `SteamAPI_Shutdown` and ExitProcess stops the net thread first; the partner's
+aim pitch is the entity's `ViewAng.x`, device independent; scripted walks of human bodies are hooked since 0.2.2) and one real gap found and left (a documented limit): the engine drives the low-health
+screen effect from player 2's body only (`RT_LifeDamageValue`, clamp((50 - life) / 10, 0, 1)), so in split screen player 1 low shows nothing and player 2 low covers both halves; writing the value per
+camera slot had no effect (the filter runs on the whole composite after the HUD pass), a per-half version needs `split.c` work.
+
+Checks before publishing: see `notes/releases/relnotes-037.md` (the list shipped with the release) and `notes/release-037-prep.md`. Package tests (hidden desktop, main PC, Windows PowerShell):
+installer test 56/56 (published 0.3.6 as `-OldZip`), setup exe test 0 failures, every published version 0.1.0 / 0.2.2 / 0.2.9 / 0.3.4 / 0.3.6 updated and removed (folder ends as the clean game),
+chain 0.2.9 -> 0.3.4 -> 0.3.6 -> 0.3.7, `-RemoveOld` 0.3.6, self-update 0.3.6 -> 0.3.7 through a local feed 10/10, 19 Lua tests, texts test 1219/1219, loader test 13/13. Two test PCs (package DLL on
+both): exits on the final build (client 4 s, host 5 s, Steam pair 4 s, no access violation), the whole campaign Alk_Desert -> Sum_End in two parts (client followed all 33 levels, no crash file, no error line; level-start position error transients the same as the 0.3.6 control). N100: the package installed from the setup exe into a fresh copy of the game, the DLL and all 34 Lua files equal the zip's, label, pause page with the version, both layouts, keyboard + mouse
+with one gamepad (real keys).
+
 ## Release log: 0.3.6
 
 **0.3.6, prepared 2026-11-26 from branch `pause-menu` (NOT published at the time of writing: the commands are in `notes/release-036-prep.md` of the workspace).**

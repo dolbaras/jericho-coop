@@ -17,6 +17,19 @@ Every problem found in tests and code reviews is fixed. The whole campaign, ever
 and the Lost Patrol run through in tests with two real games on two PCs; people have played
 missions 1-8 so far. Please report problems (see below).
 
+New in 0.3.7
+- When a player leaves the game (Exit game, the window's close button, Alt+F4) the other players are
+  told at once: their body of that player goes back to the AI within a few seconds. Before, nothing
+  was sent when the game closed, and on a LAN game the partner waited about two minutes (the network's
+  timeout) with the leaver's body standing frozen; on Steam it was a few seconds already.
+- Not fixed, known: in split screen the red "veins" picture of low health is one picture for the whole
+  screen, driven by player 2's body only (player 1 low shows nothing, player 2 low covers both halves).
+  A crash or a killed process cannot say goodbye: the partner waits for the network timeout.
+- Seen in the running game with two test PCs: the leaver's game closed by the game's own exit call
+  and by the window's close message; the partner saw it after 4 seconds each time (LAN, and Steam
+  between two accounts); before the change 109 and 116 seconds on the LAN. Not verified: the "Exit game" menu item and Alt+F4 by
+  hand, a session with three or four players, the owner's Steam copy. People have not played 0.3.7 yet.
+
 New in 0.3.6
 - Co-op page in the pause menu (a "Co-op" row before Options, in every session): who plays and as whom
   (with the ping), the mod's name, version and link at the top, "Player 2" on / off on a split screen
@@ -375,6 +388,21 @@ game draws, in memory, and writes nothing until F11.
 Исправлено всё, что нашли тесты и проверки кода. Вся кампания, все сюжетные разделения и
 «Потерянный патруль» пройдены в тестах двумя настоящими играми на двух ПК; живые игроки пока
 прошли миссии 1-8. Пожалуйста, сообщайте об ошибках (см. ниже).
+
+Новое в 0.3.7
+- Когда игрок выходит из игры («Выход из игры», кнопка закрытия окна, Alt+F4), остальные узнают об
+  этом сразу: его тело переходит к ИИ в течение нескольких секунд. Раньше при закрытии игры ничего
+  не отправлялось, и в игре по локальной сети напарник ждал около двух минут (таймаут сети), пока
+  тело ушедшего стояло замёрзшим; в Steam это были и раньше несколько секунд.
+- Не исправлено, известно: в разделённом экране красная картинка «вен» при низком здоровье одна на
+  весь экран и зависит только от тела игрока 2 (у игрока 1 при низком здоровье ничего нет, у игрока 2
+  закрывает обе половины). Сбой или принудительно завершённый процесс попрощаться не может: напарник
+  ждёт таймаут сети.
+- Проверено в запущенной игре на двух тестовых ПК: игра ушедшего закрыта собственным вызовом
+  выхода игры и сообщением закрытия окна; напарник видел это через 4 секунды каждый раз (локальная
+  сеть и Steam между двумя аккаунтами); до изменения было 109 и 116 секунд в локальной сети. Не
+  проверено: пункт «Выход из игры» и Alt+F4 руками, сессия из трёх-четырёх игроков, копия игры владельца в Steam. Живые игроки
+  0.3.7 ещё не играли.
 
 Новое в 0.3.6
 - Страница «Совместная игра» в меню паузы (строка перед «Конфигурацией», в любой сессии): кто играет и
