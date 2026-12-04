@@ -189,7 +189,7 @@ the clean game after removal.
 
 ## Release log: 0.3.7
 
-**0.3.7, prepared 2026-12-04 from branch `rel-037` (NOT published at the time of writing: the commands are in `lab/publish-0.3.7-checklist.md` of the workspace).**
+**0.3.7, PUBLISHED 2026-12-04** (v0.3.7, Latest, from main `5459071`: one squash commit of the branch `rel-037`, tree equal to the branch; noreply identity). Checks after publishing: the release is not a draft or pre-release, `releases/latest` is `v0.3.7`, both digests equal the local files (zip `d0ed3a6d...`, setup exe `ff6999d4...`); the published 0.3.6's own launcher updated a stand-in game through the REAL feed (`lab\rel035\selfupdate_realfeed.ps1 -RealFeed`): `installed 0.3.6, latest v0.3.7`, `checksum ok`, version 0.3.7, both shortcuts kept and refreshed, 10 of 10. (Prepared notes below.)**
 Assets, with the SHA-256 the build gives: `jericho-coop-0.3.7.zip` `d0ed3a6d1679944b28a348bc1f1d062b7ce636d956afd37263f6a1609a6355d2`, `jericho-coop-setup-0.3.7.exe`
 `ff6999d481891c4703fcee4a325713754af49f5847ba31fda5bc67067e06554a`; the DLL inside is `bin\dinput8.dll` `116acb0ac82f05e9cee7afca358eb9ff70904737acda7b655d9e74f54492e346`
 (`native\` last changed in commit cb185c8; a rebuild differs by the build stamp, so the packaged DLL is the one to keep). Built by `lab\rel037\pkg037.sh jericho` from a clean clone of the branch
